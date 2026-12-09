@@ -1,2 +1,5 @@
 round_id,date,track,game,model,rows,stake_sek,status,correct,return_sek,net_sek
 001,2026-12-12,Östersund,V75,0.1,162,97.20,submitted,,,
+LD001,2026-12-09,Färjestad,LD,0.1,4,20.00,settled,2,65.00,45.00
+WIN001,2026-12-09,Färjestad,Vinnare,0.1,1,10.00,settled_inferred,0,0.00,-10.00
+DD001,2026-12-09,Jägersro/Solvalla,DD,0.1,4,40.00,proposed_unconfirmed,,,
