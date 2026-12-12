@@ -1,6 +1,6 @@
 # Omgång 001 – Östersund, 2026-12-12
 
-Prognosdatum: 2026-12-09. Status: inlämnat enligt användarens bekräftelse i chatten. Utfall ännu okänt. Modell: v0.1, manuell statistisk bedömning.
+Prognosdatum: 2026-12-09. Status: inlämnat enligt användarens bekräftelse i chatten. Utfall dokumenterat från användarens ATG-skärmdump 2026-12-12. Modell: v0.1, manuell statistisk bedömning.
 
 ## Inlämnat system
 | Avdelning | Hästar | Antal |
@@ -44,10 +44,11 @@ Nedanstående är en återgivning av de observationer som presenterades i chatte
 
 För resterande bortval saknas dokumenterat beslutsunderlag. Inga efterhandskonstruerade sannolikheter, poäng eller motiv läggs till. Inget belägg för att skrällbuden faktiskt var understreckade; detta var hypoteser.
 
-## Efter loppet (fylls i först när resultat finns)
-- Officiella vinnare och eventuella strykningar:
-- Antal rätt:
-- Utdelning totalt:
-- Netto:
-- Felanalys per avdelning:
-- Hypoteser inför nästa omgång:
+## Efter loppet
+- Vinnarrad: 4–8–9–4–3–10–12 (Alfred Gratien, Villiam Avenue, Brenne Olivia, Maniac Mom Sisu, True Eagle, GooGoo Fairytale, Rock Solid).
+- Max 4 rätt, avdelning 2, 3, 4, 6. En av två spikar och tre av fem garderade lopp.
+- Utdelning 7 rätt: 10 764 SEK. Egen utdelning: 0 SEK. Netto: −97,20 SEK enligt dokumenterad insats; spelkvitto ej granskat.
+- Avd 1: Alfred Gratien var övervägd men bortvald (2,6 % vid preliminär observation). Jämför med valda Edes Coktail utan att efterhandskonstruera motiv.
+- Avd 5: Tangelo Lane förlorade mot True Eagle. Granska spikunderlag; tidigare galopp var känd, men dagens förlustorsak är inte verifierad.
+- Avd 7: Rock Solid saknades; individuella bortvalsskäl saknas.
+- Modell v0.1 behålls oförändrad. Fullständiga förhandsrankningar och bortvalsskäl behövs för framtida utvärdering. Strykningar ej verifierade.
