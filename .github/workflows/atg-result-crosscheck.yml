@@ -18,6 +18,7 @@ jobs:
           import json, urllib.request, urllib.error, re, time, sys
           sys.path.insert(0,'engine')
           from atg_result_audit import audit
+          from atg_result_adapter import normalize
           base="https://www.atg.se/services/racinginfo/v1/api/"
           def fetch(path):
               req=urllib.request.Request(base+path,headers={"Accept":"application/json","User-Agent":"trav-research-single-day-probe/0.1"})
@@ -55,4 +56,7 @@ jobs:
           result=audit(g,{4:(11,[],4),5:(12,[],8),6:(10,[9],5),8:(12,[5,8],11),9:(12,[],5)},"2026-12-01","Eskilstuna")
           print("CROSSCHECK",json.dumps(result,sort_keys=True))
           assert result["match"]
+          normalized=normalize(g,[4,5,6,8,9],"2026-12-01","Eskilstuna")
+          print("NORMALIZED_AUDIT",json.dumps([dict(race=r["race"],actual=r["actual_starters"],market=r["market_audit"],slot_count=sum(e["raw_post_position"] is not None for e in r["entries"]),distance_count=sum(e["raw_distance"] is not None for e in r["entries"])) for r in normalized["races"]],sort_keys=True))
+          assert sum(r["actual_starters"] for r in normalized["races"])==54
           PY

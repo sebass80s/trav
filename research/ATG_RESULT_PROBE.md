@@ -13,3 +13,13 @@ winner, ID presence and integer market-share sum; do not infer market snapshot
 time, identity equivalence across sources, actual slots or national coverage.
 No raw response persisted. No weight change. Single-day probe does not
 establish permission for automated bulk retrieval.
+
+Cross-check run 49842127128 passed five sulky races, 57 printed and 54 active,
+all three source ID fields present on all 54, winner/scratches/counts match.
+Engine run 49842127046 passed 94 tests. Active share totals 10000, 9997,
+9010, 9976, 10000. No pre-race timestamp verified. The new result-only
+adapter namespaces IDs, excludes embedded statistics, retains raw slots
+and outcome fields, and audits full and active market sums separately.
+No automatic rescaling of unexplained deficits. Explicit race selection
+is required; this adapter alone cannot identify sulky versus monté.
+Real integration rerun pending. No new historical data committed.
