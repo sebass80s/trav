@@ -1,0 +1,19 @@
+# Jägersro 2026-11-04 — retrospective experiment
+Executed on 2026-12-16 on user-supplied official program 616769.pdf; SHA256 920da5cc4fdd6e00bb55a13c3563750c05cf96890761fc7f23be80331f2cdc7d.
+No stakes, no model weight changes, no outcome-based fitting. Retrospective reconstruction, not an actual timestamped pre-race forecast. Analytical cutoff 2026-11-03. Program availability by this date not independently established.
+Local minimal coordinate extraction (same rules as previous SPEED_CLASS_AUDIT, not a byte-for-byte invocation of the repository parser) assigned all 420 detected history anchors across 10 pages, 91 printed entrants. Selected ordinary sulky races 1–8 before result lookup, excluding qualifier 13 and premium 14. Selected field: 84 printed entrants, 413 displayed histories. Historical program contains a premielopp header; parser discipline detection extended to exclude it and regression assertion added.
+The PDF-only 0.2c baseline was locally reproduced from the extracted fields using the existing adapter rules, with no speed, driver, start or stable feature. Reproduction was checked against every feature, coverage and score/bounds cell of the original 101-row frozen Eskilstuna snapshot, zero mismatches at tolerance 1e-10. No new values inserted for missing features. Jägersro: 308 eligible 90-day rows, weighted mean coverage 45.357142857%; form 79, gait 79, opposition 69, distance 12. Snapshot frozen before result lookup in this session: SHA256 d5bf8aedf894a8871f234f2d19373a56d899b51ba9cc2b48fd399856eef284b1 (chat attachment; not publicly redistributed).
+Official order and active runner counts from ZEturf race pages at https://www.zeturf.nl/en/reunion-du-jour/2026-11-04/R51-jagersro ; races 5–8 also cross-checked against https://trotmob.com/v86/2026-11-04-jagersro-solvalla. Result sources differ in time/prize labels; only winner identity and active field counts used. Two scratches explicitly identified: race 1 number 9 and race 8 number 8. Other runner counts equal printed field. No score recomputation after scratches. Single winners in all eight selected races (race 7 dead heat for third only).
+Race,winner,active field,winner rank,winner pairwise percentile:
+1,12,11,7,0.4
+2,5,11,1,1
+3,3,8,2,0.857142857
+4,6,10,1,1
+5,9,9,1,1
+6,2,12,2,0.909090909
+7,2,11,3,0.8
+8,6,10,8,0.222222222
+82 active entrants, top-one credit 3/8, top-three 6/8, mean percentile 0.7735569986. Uniform random reference 0.5 percentile, expected top-one count 0.7921717172. No statistical claim from this small selected sample.
+Combined with previous Eskilstuna PDF-only baseline: 17 races, 177 actual starters, 3 top-one credits, mean percentile 0.6533316357. Combined value is descriptive, not independent holdout validation. No aligned pre-race market snapshot. 
+Additional audit-only diagnostics using existing speed/class modules: 73 eligible times, 22 horses with at least two eligible times, 6 scored same-track speed comparisons; 310 recent rows in class audit (includes 2 rows excluded by baseline adapter), 272 known domestic prizes, 69 horses with >=2 prizes, 55 with at least one at/above current prize, 19 top-three at/above target, 44 top-three below target, 33 shared historical races / 57 pairwise meetings, zero purse conflicts. Neither diagnostic entered baseline. Current first prizes SEK (1:40000,2:40000,3:100000,4:40000,5:60000,6:50000,7:60000,8:60000), as printed in PDF.
+Previous full CI run 49801027582 completed successfully. New premium-race regression assertion committed; new CI result not yet verified at writing. No third-party raw data published, no paid services. Next: larger and more representative set of racecards and verified historical market data; avoid treating these two retrospective days as a calibration holdout after exploratory feature work.
