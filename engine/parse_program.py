@@ -67,7 +67,7 @@ def parse_page(page):
     date_rows=sum(y>95 and (235<=x<249 or 629.3<=x<643.3) and bool(re.fullmatch(r'\d{1,2}/',t)) for x,y,t in ls)
     if date_rows!=sum(len(h['history']) for h in entrants):raise ValueError('unassigned history rows')
     declared=one([int(re.search(r'(\d+) startande',t).group(1)) for x,y,t in ls if y<65 and re.search(r'\d+ startande',t)],'declared count',True)
-    discipline='qualifier' if any(y<12 and 'Kvallopp' in t for x,y,t in ls) else 'monte' if any(y<70 and 'Monté' in t for x,y,t in ls) else 'sulky'
+    discipline='qualifier' if any(y<12 and ('Kvallopp' in t or 'Premielopp' in t) for x,y,t in ls) else 'monte' if any(y<70 and 'Monté' in t for x,y,t in ls) else 'sulky'
     return dict(discipline=discipline,number=rid,date=event.isoformat(),track=track,distance=int(dist),method=method.lower(),declared_entrants=declared,staircase=any(y<70 and 'Spårtrappa' in t for x,y,t in ls),warnings=['declared count differs from printed entrants'] if declared is not None and declared!=len(entrants) else [],entrants=entrants)
 
 def parse(path):
