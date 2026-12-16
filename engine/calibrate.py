@@ -38,7 +38,14 @@ def validate(doc):
         require(len(ids)>=2 and type(r['winner']) is int and r['winner'] in ids, 'invalid winner')
         scores=[e['score'] for e in entries]; probabilities(scores,0)
         market=[e.get('market_share') for e in entries]
-        if any(x is not None for x in market):
+        direct=[e.get('market_probability') for e in entries]
+        if any(x is not None for x in direct):
+            require(all(x is None for x in market), 'mixed market representations')
+            require(bool(r.get('market_source')), 'missing market provenance')
+            require(all(type(x) in (int,float) and math.isfinite(x) and 0<x<=1 for x in direct), 'incomplete or invalid market probabilities')
+            require(math.isclose(sum(direct),1,abs_tol=1e-9,rel_tol=0), 'market probabilities do not sum to one')
+            market=direct
+        elif any(x is not None for x in market):
             require(all(type(x) in (int,float) and math.isfinite(x) and 0<=x<=100 for x in market), 'incomplete or invalid market')
             require(abs(sum(market)-100)<=len(ids)*.5+1e-8, 'market share total inconsistent with rounding')
             # Nonzero pseudocount for rounded zeros, explicitly an approximation.
