@@ -1,0 +1,52 @@
+name: Single program end-to-end audit
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths:
+      - '.github/workflows/program-end-to-end.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF dependency
+        run: python3 -m pip install -r engine/requirements-pdf.txt
+      - name: Audit previously supplied program
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 25 --max-filesize 5000000 --proto '=https' --output "$tmp/616788.pdf" 'https://cdn.travsport.se/startlists/trot/sport/616788.pdf'
+          echo "00c782a53ffff00d34b84c4c9dc1926aaf83d19c21d6b95d7da8ec1236a43f50  $tmp/616788.pdf" | sha256sum --check
+          PYTHONPATH=engine python3 - "$tmp" <<'PY'
+          import json, sys
+          from pathlib import Path
+          from parse_program import parse
+          from program_batch import audit
+          root = Path(sys.argv[1])
+          d = parse(root / "616788.pdf")
+          tracks = {r["track"] for r in d["races"]}
+          assert len(tracks) == 1
+          assert all(r["date"] == "2026-11-14" for r in d["races"])
+          assert len(d["races"]) == 12
+          assert sum(len(r["entrants"]) for r in d["races"]) == 146
+          selected = list(range(5, 13))
+          event = dict(id="eskilstuna-20261114", file="616788.pdf",
+                       sha256=d["pdf_sha256"], source="Svensk Travsport public PDF 616788",
+                       permission_reference="project owner instructed internal analysis; source rights not independently verified",
+                       track=next(iter(tracks)), date="2026-11-14",
+                       as_of="2026-11-13", races=selected)
+          manifest = root / "manifest.json"
+          manifest.write_text(json.dumps({"events": [event]}), encoding="utf-8")
+          report = audit(manifest)
+          assert report["races"] == 8
+          assert report["entrants"] == 102
+          assert report["snapshot_written"] is False
+          print(json.dumps({k: v for k, v in report.items() if k != "events"}, indent=2))
+          print(json.dumps(report["events"][0]["audit"]["observed_by_feature"], indent=2))
+          PY
