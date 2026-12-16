@@ -5,11 +5,28 @@ Never use retrospective ATG statistics to compute the PDF scores.
 """
 from statistics import mean
 import unicodedata
+import re
+from collections import Counter
 from evaluate import metrics
 from atg_result_adapter import normalize
 
 def label(s):
     return " ".join(unicodedata.normalize("NFC",s).casefold().split())
+
+def match_label(pdf,horse):
+    """Strict source-specific matching, never fuzzy matching or identity inference."""
+    a,b=label(pdf),label(horse["name"])
+    if a==b: return "exact"
+    if a.removesuffix("*").rstrip()==b: return "program_asterisk"
+    m=re.fullmatch(r"(.+?)\s*\(([a-z]{2})\)",a)
+    if m:
+        stem=m[1].removesuffix("*").rstrip()
+        country=horse.get("nationality")
+        if stem==b:
+            if not isinstance(country,str): return "nationality_missing_or_unknown"
+            if country.casefold()!=m[2]: return "nationality_mismatch"
+            return "country_confirmed"
+    return "unmatched"
 
 def compare(program, scored, game, selected, day, track):
     selected=list(selected)
@@ -24,6 +41,7 @@ def compare(program, scored, game, selected, day, track):
     active={}
     winners={}
     mismatches=[]
+    label_counts=Counter()
     for n in selected:
         p=cards[n];r=results[n];g=raw[n]
         if p["date"]!=day or p["track"]!=track or p["discipline"]!="sulky":
@@ -37,8 +55,9 @@ def compare(program, scored, game, selected, day, track):
         keys={(rid,k) for k in horses}
         expected.update(keys)
         if not keys<=set(scores): raise ValueError("missing scores")
-        mismatch=sum(label(h["name"]).removesuffix("*").rstrip()!=label(starters[k]["horse"]["name"])
-                     for k,h in horses.items())
+        statuses=[match_label(h["name"],starters[k]["horse"]) for k,h in horses.items()]
+        label_counts.update(statuses)
+        mismatch=sum(s not in ("exact","program_asterisk","country_confirmed") for s in statuses)
         if mismatch:
             mismatches.append(dict(race=n,labels=mismatch))
             continue
@@ -49,10 +68,10 @@ def compare(program, scored, game, selected, day, track):
             if e["winner"]: winners[rid]=e["number"]
     if expected!=set(scores): raise ValueError("unexpected score field")
     if mismatches:
-        return dict(status="label_mismatch",mismatches=mismatches,eligible_for_calibration=False)
+        return dict(status="label_mismatch",mismatches=mismatches,label_counts=dict(label_counts),eligible_for_calibration=False)
     m=metrics(active,winners)
     if m["races_evaluable"]!=len(selected): raise ValueError("unevaluable race")
     return dict(status="retrospective_only",races=m["races_evaluable"],
-        actual_starts=len(active),mean_winner_percentile=m["mean_winner_percentile"],
+        label_counts=dict(label_counts),actual_starts=len(active),mean_winner_percentile=m["mean_winner_percentile"],
         top1_credit=m["sum_top1_credit"],mean_coverage=mean(r["coverage_pct"] for r in score_rows),
         eligible_for_calibration=False,market_timestamp_verified=False)

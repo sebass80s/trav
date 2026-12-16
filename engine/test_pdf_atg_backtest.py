@@ -1,5 +1,5 @@
 import unittest
-from pdf_atg_backtest import compare
+from pdf_atg_backtest import compare,match_label
 from test_atg_result_adapter import sample
 
 def fixture():
@@ -27,3 +27,17 @@ class Tests(unittest.TestCase):
     def test_missing_score(self):
         p,s,g=fixture();s["rows"].pop()
         with self.assertRaises(ValueError):compare(p,s,g,[4],"2026-12-01","Test")
+
+    def test_confirmed_country(self):
+        for name in ("Test (US)","Test* (US)"):
+            self.assertEqual(match_label(name,{"name":"Test","nationality":"US"}),"country_confirmed")
+            self.assertEqual(match_label(name,{"name":"Test","nationality":"FR"}),"nationality_mismatch")
+            self.assertEqual(match_label(name,{"name":"Test"}),"nationality_missing_or_unknown")
+        self.assertEqual(match_label("Tést (US)",{"name":"Test","nationality":"US"}),"unmatched")
+    def test_country_join(self):
+        p,s,g=fixture()
+        p["races"][0]["entrants"][0]["name"]="H1* (US)"
+        g["races"][0]["starts"][0]["horse"]["nationality"]="US"
+        self.assertEqual(compare(p,s,g,[4],"2026-12-01","Test")["label_counts"]["country_confirmed"],1)
+        g["races"][0]["starts"][0]["horse"]["nationality"]="FR"
+        self.assertEqual(compare(p,s,g,[4],"2026-12-01","Test")["status"],"label_mismatch")

@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -r engine/requirements-pdf.txt
-      - name: Reproduce PDF scores before requesting historical outcomes
+      - name: Reproduce PDF scores and verify country suffixes before outcome comparison
         run: |
           PYTHONPATH=engine python - <<'PY'
           import hashlib,json,tempfile,urllib.request
