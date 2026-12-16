@@ -8,7 +8,6 @@ import json
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from statistics import mean
 from zoneinfo import ZoneInfo
 from engine import calculate, day, require
 from historical_sources import decode, encode
@@ -23,15 +22,15 @@ STOCKHOLM=ZoneInfo("Europe/Stockholm")
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
-def market_summary(entries, scores):
+def market_summary(entries, scores, quantum):
     if all("market_bp" not in e for e in entries):
         return None
     require(all(type(e.get("market_bp")) is int and 0<=e["market_bp"]<=10000
-                for e in entries),"incomplete or invalid market shares")
+                and e["market_bp"]%quantum==0 for e in entries),"incomplete or invalid market shares")
     active=[e for e in entries if not e["scratched"]]
     total=sum(e["market_bp"] for e in entries)
     live=sum(e["market_bp"] for e in active)
-    require(abs(total-10000)<=len(entries)/2 or abs(live-10000)<=len(active)/2,
+    require(abs(total-10000)<=len(entries)*quantum/2 or abs(live-10000)<=len(active)*quantum/2,
             "market shares inconsistent with rounding")
     require(live>0,"empty active market mass")
     leader=max(e["market_bp"] for e in active)
@@ -82,6 +81,8 @@ def prepare(doc, root, now=None):
     rows={(r["race_id"],r["horse_number"]):r for r in scored["rows"]}
     require(len(rows)==len(scored["rows"]),"duplicate score")
     expected=set()
+    quantum=doc.get("market_rounding_bp",1)
+    require(type(quantum) is int and quantum in (1,10,100),"invalid market rounding precision")
     rank_legs=[]
     markets=[]
     for leg in legs:
@@ -101,23 +102,25 @@ def prepare(doc, root, now=None):
         active=[dict(number=n,score=values[n]["partial_score"],coverage=values[n]["coverage_pct"])
                 for n,e in supplied.items() if not e["scratched"]]
         rank_legs.append(dict(leg=leg["leg"],race_id=rid,entries=active))
-        market=market_summary(entries,values)
+        market=market_summary(entries,values,quantum)
         if market is not None:
             markets.append(dict(leg=leg["leg"],**market))
     require(expected==set(rows),"score field mismatch")
     if markets:
         require(len(markets)==len(legs) and isinstance(doc.get("market_source"),str)
                 and doc["market_source"].strip(),"market provenance or leg missing")
+        require(timestamp(doc["market_captured_at"])<=capture and received<=timestamp(doc["market_captured_at"]),
+                "invalid market capture time")
     rank=dict(kind="experimental_rank_input",pool=pool,budget_sek=doc["budget_sek"],
         row_price_sek=doc["row_price_sek"],captured_at=doc["captured_at"],first_start_at=doc["first_start_at"],
         field_source=doc["field_source"],price_source=doc["price_source"],model_version=scored["version"],
         score_source="normalized input SHA256 "+sha(encode(model_input)),active_field_confirmed=True,legs=rank_legs)
     system=construct(rank)
     return dict(kind="private_prospective_experiment",created_at=now.isoformat(),
-                manifest_sha256=sha(encode(doc)),program_sha256=sha(raw),program_received_at=spec["retrieved_at"],
+                manifest_sha256=sha(encode(doc)),field_manifest=doc,program_sha256=sha(raw),program_received_at=spec["retrieved_at"],
                 score_sha256=sha(encode(scored)),model_input=model_input,score_snapshot=scored,rank_input=rank,
                 system=system,market_source=doc.get("market_source"),market_comparison=markets,
-                market_blended=False,validated_for_play=False)
+                market_captured_at=doc.get("market_captured_at"),market_blended=False,validated_for_play=False)
 
 def save(manifest,output):
     path=Path(output).resolve()

@@ -11,13 +11,13 @@ class Tests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)
-        raw=make_card(date(2024,3,2),"Test",range(1,9))
+        raw=make_card(date(2024,3,2),"Test",range(1,9),extra_history=True)
         (self.root/"test.pdf").write_bytes(raw)
         self.now=datetime.fromisoformat("2024-03-02T13:05:00+01:00")
         self.doc=dict(kind="single_track_premiere_manifest",pool="V85",date="2024-03-02",track="Test",
             as_of="2024-03-01",captured_at="2024-03-02T13:00:00+01:00",first_start_at="2024-03-02T14:00:00+01:00",
             budget_sek="100.00",row_price_sek="0.50",field_source="synthetic",price_source="synthetic",
-            active_field_confirmed=True,market_source="synthetic",program=dict(file="test.pdf",sha256=sha(raw),
+            active_field_confirmed=True,market_source="synthetic",market_captured_at="2024-03-02T13:00:00+01:00",program=dict(file="test.pdf",sha256=sha(raw),
             retrieved_at="2024-03-01T10:00:00+01:00",source="synthetic",permission_reference="self-created"),
             legs=[dict(leg=i,race=i,distance=2140,method="auto",entries=[
                 dict(number=n,name=f"H{n}",scratched=(n==3),market_bp=5000 if n<3 else 0)
@@ -25,23 +25,25 @@ class Tests(unittest.TestCase):
     def run_prepare(self):
         return prepare(self.doc,self.root,self.now)
     def test_roundtrip(self):
-        # The generated card has only one historic row per horse; duplicate
-        # observations are not invented. Mock only scoring, preserving actual PDF parsing,
-        # ingestion, field matching and system search.
-        from unittest.mock import patch
-        from engine import calculate
-        def score(d):
-            r=calculate(d)
-            for x in r["rows"]:
-                x.update(partial_score=80-x["horse_number"],coverage_pct=25)
-            return r
-        with patch("premiere_pipeline.calculate",side_effect=score):
-            result=self.run_prepare()
+        result=self.run_prepare()
+        self.assertTrue(all(x["coverage_pct"]>0 for x in result["score_snapshot"]["rows"]))
+        self.assertEqual(result["field_manifest"],self.doc)
         self.assertEqual(len(result["score_snapshot"]["rows"]),24)
         self.assertEqual(len(result["market_comparison"]),8)
         self.assertTrue(all(3 not in x["numbers"] for x in result["system"]["selection"]))
         self.assertLessEqual(result["system"]["cost_ore"],10000)
         self.assertFalse(result["market_blended"])
+    def test_v75_budget(self):
+        self.doc["pool"]="V75"
+        self.doc["row_price_sek"]="0.60"
+        self.doc["legs"]=self.doc["legs"][:7]
+        result=self.run_prepare()["system"]
+        self.assertEqual(len(result["selection"]),7)
+        self.assertLessEqual(result["rows"],166)
+        self.assertEqual(result["cost_ore"],60*result["rows"])
+    def test_market_late(self):
+        self.doc["market_captured_at"]="2024-03-02T13:01:00+01:00"
+        with self.assertRaisesRegex(ValueError,"market capture"):self.run_prepare()
     def test_bad_field(self):
         self.doc["legs"][0]["entries"][0]["name"]="Other"
         with self.assertRaisesRegex(ValueError,"field label mismatch"):self.run_prepare()

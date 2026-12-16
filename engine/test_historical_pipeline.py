@@ -24,7 +24,7 @@ def write(root, name, raw):
     return dict(file=name, sha256=digest(raw))
 
 
-def make_card(when, track, races):
+def make_card(when, track, races, extra_history=False):
     with fitz.open() as pdf:
         for n in races:
             page = pdf.new_page(width=842, height=595)
@@ -37,6 +37,10 @@ def make_card(when, track, races):
                              (222, y+19, "Hd"), (241, y+19, "1/"), (250, y+19, "1-1"),
                              (278, y+19, "2140"), (313, y+19, "2"), (321, y+19, "15,0 a"),
                              (385, y+19, "35'")])
+                if extra_history:
+                    rows.extend([(167,y+28,"Test"),(222,y+28,"Hd"),(241,y+28,"2/"),
+                                 (250,y+28,"1-2"),(278,y+28,"2140"),(313,y+28,str(i)),
+                                 (321,y+28,"15,2 a"),(385,y+28,"35'")])
             for x, y, text in rows:
                 page.insert_text((x, y+4.3), text, fontsize=4)
         return pdf.tobytes()
