@@ -1,7 +1,7 @@
 name: Research engine tests
 on:
   push:
-    branches: [miljontrav-v0.2]
+    branches: [miljontrav-v0.2, codex/historical-data-pipeline]
     paths:
       - 'engine/**'
       - '.github/workflows/research-tests.yml'
