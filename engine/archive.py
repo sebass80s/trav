@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 from evaluate import load_snapshot
 from calibrate import validate, require
+from market import load_market, condition
 
 
 def checked_table(root, spec):
@@ -34,9 +35,19 @@ def build(manifest):
                 k=(r['race'],int(r['horse_number']));require(k in field and k not in scratches,'invalid scratch');scratches.add(k)
         require(set(outcomes)=={r for r,n in field},'outcome race mismatch')
         require(all((r,n) in field and (r,n) not in scratches for r,n in outcomes.items()),'winner not active')
+        market=None
+        if 'market' in event:
+            ms=event['market']
+            require(ms['as_of']==event['as_of'],'market cutoff differs from model cutoff')
+            market=load_market(root/ms['file'],ms['sha256'],field,ms.get('race_column','race'),ms.get('column','market_share_rounded'))
         for r in sorted(outcomes):
             entries=[{'number':n,'score':v[0]} for (rid,n),v in sorted(field.items()) if rid==r and (rid,n) not in scratches]
-            races.append(dict(id=event['id']+':'+r,date=day.isoformat(),as_of=cutoff.isoformat(),winner=outcomes[r],entries=entries,snapshot_source=s['sha256'],outcome_source=event['outcomes']['sha256']))
+            row=dict(id=event['id']+':'+r,date=day.isoformat(),as_of=cutoff.isoformat(),winner=outcomes[r],entries=entries,snapshot_source=s['sha256'],outcome_source=event['outcomes']['sha256'])
+            if market is not None:
+                p=condition(market,[(r,e['number']) for e in entries])
+                for e in entries:e['market_probability']=p[r,e['number']]
+                row['market_source']=event['market']['sha256']
+            races.append(row)
     doc=dict(version=m['version'],kind=m['kind'],races=races)
     validate(doc)
     return doc
