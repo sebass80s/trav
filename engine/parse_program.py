@@ -20,7 +20,8 @@ def parse_date(raw, event):
     # Explicit older month/year notation has no day.
     if int(b)>12:return None,tag
     d=date(event.year,int(b),int(a))
-    if d>event:raise ValueError(f'future historical date {raw}')
+    # Older year cannot safely be inferred from a day/month notation.
+    if d>event:return None,tag
     return d.isoformat(),tag
 
 def lines(page):
@@ -53,10 +54,10 @@ def parse_page(page):
             def col(a,b,label,opt=False):return pick(a,b,y-1,y+1,label,opt)
             raw=t+col(249,272,'date suffix'); d,mont=parse_date(raw,event)
             track_code=col(219,240,'track'); driver=col(160,218,'driver')
-            distance=col(265,296,'distance'); finish=col(307,319,'finish'); timing=col(319,341,'time')
+            distance=col(265,296,'distance'); finish=col(307,319,'finish',True); timing=col(319,341,'time',True)
             first=col(382,400,'first prize'); condition=col(296,307,'track condition',True)
             if not re.fullmatch(r'(?:\d+/)?\d{4}',distance):raise ValueError(f'unknown distance {distance}')
-            if not re.fullmatch(r'\d+|[dkp]',finish):raise ValueError(f'unknown finish {finish}')
+            if finish is not None and not re.fullmatch(r'\d+|[dkp]',finish):raise ValueError(f'unknown finish {finish}')
             if first and first!='-' and not re.fullmatch(r"\d+'",first):raise ValueError(f'unknown prize {first}')
             history.append(dict(raw_date=raw,date=d,track=track_code,driver=driver,raw_distance=distance,finish=finish,raw_time=timing,raw_condition=condition,raw_first_prize=first,discipline='qualifier' if finish in ('k','p') else 'monte' if mont else 'sulky'))
         if len(history)>5:raise ValueError('too many displayed history rows')
@@ -66,7 +67,8 @@ def parse_page(page):
     date_rows=sum(y>95 and (235<=x<249 or 629.3<=x<643.3) and bool(re.fullmatch(r'\d{1,2}/',t)) for x,y,t in ls)
     if date_rows!=sum(len(h['history']) for h in entrants):raise ValueError('unassigned history rows')
     declared=one([int(re.search(r'(\d+) startande',t).group(1)) for x,y,t in ls if y<65 and re.search(r'\d+ startande',t)],'declared count',True)
-    return dict(number=rid,date=event.isoformat(),track=track,distance=int(dist),method=method.lower(),declared_entrants=declared,staircase=any(y<70 and 'Spårtrappa' in t for x,y,t in ls),warnings=['declared count differs from printed entrants'] if declared is not None and declared!=len(entrants) else [],entrants=entrants)
+    discipline='qualifier' if any(y<12 and 'Kvallopp' in t for x,y,t in ls) else 'monte' if any(y<70 and 'Monté' in t for x,y,t in ls) else 'sulky'
+    return dict(discipline=discipline,number=rid,date=event.isoformat(),track=track,distance=int(dist),method=method.lower(),declared_entrants=declared,staircase=any(y<70 and 'Spårtrappa' in t for x,y,t in ls),warnings=['declared count differs from printed entrants'] if declared is not None and declared!=len(entrants) else [],entrants=entrants)
 
 def parse(path):
     with fitz.open(path) as doc:races=[parse_page(p) for p in doc]
