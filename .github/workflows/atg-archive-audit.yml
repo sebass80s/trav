@@ -18,6 +18,7 @@ jobs:
           import json,re,time,urllib.request
           from atg_result_adapter import normalize
           from atg_result_archive import combine
+          from atg_history_counts import walk_forward_audit
           base="https://www.atg.se/services/racinginfo/v1/api/"
           def fetch(path):
               req=urllib.request.Request(base+path,headers={"Accept":"application/json","User-Agent":"trav-research-archive-audit/0.1"})
@@ -54,4 +55,8 @@ jobs:
           repeated=combine(docs+docs,"2026-12-01")
           assert repeated["duplicates"]==17 and repeated["summary"]==archive["summary"]
           print("DUPLICATE_CHECK",repeated["duplicates"])
+          report=walk_forward_audit(archive)
+          print("HISTORY_COVERAGE",json.dumps(report,sort_keys=True))
+          assert all(v["with_prior_observation"]==0 for v in report["dates"][0]["coverage"].values())
+          assert report==walk_forward_audit(repeated)
           PY
