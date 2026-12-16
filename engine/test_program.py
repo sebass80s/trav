@@ -16,7 +16,7 @@ class Tests(unittest.TestCase):
     def test_date(self):
         self.assertEqual(parse_date('19/11-1m',date(2026,12,19)),('2026-11-19','m'))
         self.assertEqual(parse_date('11/25-9',date(2026,12,19)),(None,''))
-        with self.assertRaises(ValueError):parse_date('20/12-2',date(2026,12,19))
+        self.assertEqual(parse_date('20/12-2',date(2026,12,19)),(None,''))
     def test_page(self):
         r=parse_page(FakePage(fixture()));h=r['entrants'][0];self.assertEqual(h['name'],'Testhäst');self.assertEqual(h['history'][0]['raw_time'],'15,0 a');self.assertEqual(len(r['warnings']),1)
     def test_unassigned_history(self):
