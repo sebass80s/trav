@@ -101,3 +101,39 @@ def collect(client,manifest):
         g=game(client,case["date"],case["pool"],case.get("game_id"))
         docs.append(normalize(g,case["races"],case["date"],case["track"]))
     return docs
+
+def select_swedish_trot(g,day,track):
+    """Select by observed source metadata; not independent discipline validation."""
+    rows=[r for r in inventory(g,day) if r["track"]==track]
+    if not rows:
+        raise ValueError("track absent")
+    selected=[]
+    for r in rows:
+        if r["country"]!="SE":
+            raise ValueError("non-Swedish or unknown track country")
+        if r["sport"]=="monté":
+            continue
+        if r["sport"]!="trot" or r["monté_text"]:
+            raise ValueError("unknown or conflicting discipline")
+        if r["method"] not in ("auto","volte"):
+            raise ValueError("unknown start method")
+        selected.append(r["race"])
+    if not selected:
+        raise ValueError("no selected trot races")
+    return selected
+
+def collect_source_classified(client,cases):
+    if not isinstance(cases,list) or not 1<=len(cases)<=4:
+        raise ValueError("one to four cases required")
+    docs=[]
+    for case in cases:
+        day,pool,track=case["date"],case["pool"],case["track"]
+        g=game(client,day,pool,case.get("game_id"))
+        selected=select_swedish_trot(g,day,track)
+        if "expected_races" in case and selected!=case["expected_races"]:
+            raise ValueError("unexpected selection")
+        d=normalize(g,selected,day,track)
+        d["discipline_basis"]="source sport code and text consistency"
+        d["discipline_independently_verified"]=False
+        docs.append(d)
+    return docs

@@ -1,5 +1,5 @@
 import unittest
-from atg_collect import candidate,candidates,inventory,collect
+from atg_collect import candidate,candidates,inventory,collect,select_swedish_trot
 from test_atg_result_adapter import sample
 
 class Tests(unittest.TestCase):
@@ -28,3 +28,26 @@ class Tests(unittest.TestCase):
     def test_invalid_scratches(self):
         g=sample();g["races"][0]["result"]["scratchings"]=[999]
         with self.assertRaises(ValueError):inventory(g,"2026-12-01")
+
+    def test_source_classification(self):
+        import copy
+        g=sample()
+        r=g["races"][0]
+        r["track"]["countryCode"]="SE"
+        r["sport"]="trot"
+        r["startMethod"]="auto"
+        other=copy.deepcopy(r)
+        other["number"]=5
+        other["sport"]="monté"
+        g["races"].append(other)
+        self.assertEqual(select_swedish_trot(g,"2026-12-01","Test"),[4])
+        r["terms"]=["Monté"]
+        with self.assertRaises(ValueError):select_swedish_trot(g,"2026-12-01","Test")
+        r["terms"]=[]
+        r["track"]["countryCode"]="NO"
+        with self.assertRaises(ValueError):select_swedish_trot(g,"2026-12-01","Test")
+
+    def test_unknown_discipline(self):
+        g=sample();r=g["races"][0];r["track"]["countryCode"]="SE"
+        r["sport"]="unknown";r["startMethod"]="auto"
+        with self.assertRaises(ValueError):select_swedish_trot(g,"2026-12-01","Test")

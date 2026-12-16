@@ -1,0 +1,36 @@
+name: ATG four-date Swedish result sample
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/atg-swedish-sample.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source-classified retrospective sample
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import json
+          from atg_collect import Client,collect_source_classified
+          from atg_result_archive import combine
+          from atg_history_counts import walk_forward_audit
+          cases=[
+              dict(date="2026-11-07",pool="V85",track="Bergsåker",expected_races=list(range(5,13))),
+              dict(date="2026-11-14",pool="V85",track="Eskilstuna",expected_races=list(range(5,13))),
+              dict(date="2026-11-21",pool="V85",track="Jägersro",expected_races=list(range(5,13))),
+              dict(date="2026-12-01",pool="V64",track="Eskilstuna",expected_races=[4,5,6,8,9])]
+          client=Client()
+          docs=collect_source_classified(client,cases)
+          for d,c in zip(docs,cases):
+              print("SAMPLE_EVENT",c["date"],c["track"],len(d["races"]),sum(r["actual_starters"] for r in d["races"]))
+          archive=combine(docs,"2026-12-01")
+          print("SAMPLE_SUMMARY",json.dumps(archive["summary"],sort_keys=True))
+          print("SAMPLE_HISTORY",json.dumps(walk_forward_audit(archive),sort_keys=True))
+          assert archive["summary"]==dict(unique_races=29,actual_starts=346,earlier_races=24,later_races=5,dates=4)
+          assert client.requests==8
+          PY
