@@ -1,0 +1,65 @@
+name: ATG V85 historical validation
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/atg-v85-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect one public calendar and at most one completed game
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error, re, time, sys
+          sys.path.insert(0,'engine')
+          from atg_result_adapter import normalize
+          base="https://www.atg.se/services/racinginfo/v1/api/"
+          def fetch(path):
+              req=urllib.request.Request(base+path,headers={"Accept":"application/json","User-Agent":"trav-research-single-day-probe/0.1"})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  raw=r.read(5_000_001)
+                  if len(raw)>5_000_000: raise ValueError("response too large")
+                  return json.loads(raw)
+          try:
+              d=fetch("calendar/day/2026-11-14")
+          except urllib.error.HTTPError as e:
+              print("CALENDAR_HTTP",e.code)
+              raise SystemExit(1)
+          print("CALENDAR_KEYS", sorted(d))
+          candidates=[]
+          def visit(v):
+              if isinstance(v,dict):
+                  i=v.get("id")
+                  if isinstance(i,str) and re.fullmatch(r"V85_2026-11-14_\d+_\d+",i) and v.get("status")=="results":
+                      candidates.append(i)
+                  for item in v.values(): visit(item)
+              elif isinstance(v,list):
+                  for item in v: visit(item)
+          visit(d)
+          candidates=sorted(set(candidates))
+          print("FINISHED_V85_CANDIDATES",len(candidates))
+          if len(candidates)!=1:
+              print("No unique candidate; no further request")
+              raise SystemExit(1)
+          time.sleep(2)
+          try:
+              g=fetch("games/"+candidates[0])
+          except urllib.error.HTTPError as e:
+              print("GAME_HTTP",e.code)
+              raise SystemExit(1)
+          normalized=normalize(g,list(range(5,13)),"2026-11-14","Eskilstuna")
+          expected={5:(14,[7],2),6:(12,[],4),7:(12,[],11),8:(12,[],4),9:(12,[],9),10:(12,[],10),11:(12,[],4),12:(13,[8,10],2)}
+          summary=[]
+          for r in normalized["races"]:
+              actual,scratch,winner=expected[r["race"]]
+              ok=(r["actual_starters"]==actual and r["scratches"]==scratch and [e["number"] for e in r["entries"] if e["winner"]]==[winner])
+              summary.append(dict(race=r["race"],match=ok,actual=r["actual_starters"],market=r["market_audit"],slot_count=sum(e["raw_post_position"] is not None for e in r["entries"]),distance_count=sum(e["raw_distance"] is not None for e in r["entries"])))
+          print("V85_VALIDATION",json.dumps(summary,sort_keys=True))
+          assert all(r["match"] for r in summary) and len(summary)==8
+          assert sum(r["actual"] for r in summary)==99
+          PY

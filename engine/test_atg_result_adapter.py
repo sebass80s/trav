@@ -31,3 +31,20 @@ class Tests(unittest.TestCase):
     def test_mismatch(self):
         g=sample();g["races"][0]["starts"][0]["result"]["startNumber"]=2
         with self.assertRaises(ValueError):normalize(g,[4],"2026-12-01","Test")
+
+    def test_v85_pool(self):
+        g=sample();g["type"]="V85"
+        for s in g["races"][0]["starts"]:
+            s["pools"]["V85"]=s["pools"].pop("V64")
+        d=normalize(g,[4],"2026-12-01","Test")
+        self.assertEqual(d["pool_type"],"V85")
+        self.assertEqual(d["races"][0]["market_audit"]["status"],"full_total_consistent")
+
+    def test_multitrack(self):
+        import copy
+        g=sample();g["type"]="V86"
+        other=copy.deepcopy(g["races"][0]);other["track"]["name"]="Other"
+        g["races"].append(other)
+        self.assertEqual(len(normalize(g,[4],"2026-12-01","Test")["races"]),1)
+        g["races"].append(copy.deepcopy(g["races"][0]))
+        with self.assertRaises(ValueError):normalize(g,[4],"2026-12-01","Test")

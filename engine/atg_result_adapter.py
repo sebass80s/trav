@@ -34,14 +34,16 @@ def market_audit(starts, scratches, pool):
                 status=status,timestamp_verified=False,eligible_for_aligned_market=False)
 
 def normalize(game, selected, event_date, track):
-    if game.get("status")!="results" or game.get("type")!="V64":
+    pool=game.get("type")
+    if game.get("status")!="results" or pool not in ("V64","V75","V85","V86"):
         raise ValueError("unsupported game")
     selected=list(selected)
     if not selected or len(set(selected))!=len(selected):
         raise ValueError("invalid race selection")
     races=game["races"]
-    lookup={r["number"]:r for r in races}
-    if len(lookup)!=len(races) or not set(selected)<=set(lookup):
+    matching=[r for r in races if r["date"]==event_date and r["track"]["name"]==track]
+    lookup={r["number"]:r for r in matching}
+    if len(lookup)!=len(matching) or not set(selected)<=set(lookup):
         raise ValueError("unexpected race set")
     output=[]
     for n in selected:
@@ -75,8 +77,8 @@ def normalize(game, selected, event_date, track):
         output.append(dict(race=n,source_race_id=identifier(r["id"]),date=event_date,track=track,
             raw_sport=r.get("sport"),raw_method=r.get("startMethod"),raw_distance=r.get("distance"),
             printed=len(starts),scratches=sorted(scratch),actual_starters=len(entries),
-            entries=entries,market_audit=market_audit(starts,set(scratch),"V64")))
+            entries=entries,market_audit=market_audit(starts,set(scratch),pool)))
     return dict(kind="retrospective_result_only",source="ATG racinginfo",event_date=event_date,
-        source_game_id=identifier(game["id"]),source_digest=hashlib.sha256(json.dumps(game,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()).hexdigest(),
+        pool_type=pool,source_game_id=identifier(game["id"]),source_digest=hashlib.sha256(json.dumps(game,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()).hexdigest(),
         source_digest_basis="canonical decoded JSON",national_coverage_verified=False,
         cross_provider_identity_verified=False,actual_slots_verified=False,races=output)

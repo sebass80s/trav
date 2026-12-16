@@ -23,3 +23,6 @@ and outcome fields, and audits full and active market sums separately.
 No automatic rescaling of unexplained deficits. Explicit race selection
 is required; this adapter alone cannot identify sulky versus monté.
 Real integration rerun pending. No new historical data committed.
+
+Run 49843082703 confirmed normalization on 54 actual starts; slot and distance fields present for all (semantic verification still pending). Market deficit in race 6 is exactly 990 units on scratches, race 8 exactly 24; full totals consistent with integer rounding on all five. No verified market timestamp. Run 49843082683 passed 98 tests.
+Extend result-only adapter to V64/V75/V85/V86, use explicit event date and track to disambiguate multi-track games, reject duplicate race numbers within selected track. Added synthetic V85 and multi-track regressions. Bounded V85 pilot on 2026-11-14: compare 8 races and 99 actual starts to existing retrospective results, not a new independent holdout. No bulk collection; V75/V86 real schemas unverified. No change to model features or weights.
