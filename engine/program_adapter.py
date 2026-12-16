@@ -12,7 +12,7 @@ from engine import calculate
 DOMESTIC=set('Hd Å J Ax Kr S F Mp E Vg Ro Ö Ti Bs År G Åm Vi L B Rä'.split())
 
 def convert_history(h, cutoff, source):
-    if h['date'] is None or h['discipline']!='sulky':return None
+    if h['date'] is None or h['discipline']!='sulky' or h['finish'] is None or h['raw_time'] is None:return None
     if date.fromisoformat(h['date'])>=cutoff:raise ValueError('history not before cutoff')
     raw=h['raw_time'].replace(' ','')
     numeric=re.fullmatch(r'(\d{1,2}),(\d)(a?)(g?)',raw)
@@ -37,6 +37,7 @@ def export(pdf, out, cutoff, selected):
     if not wanted or not wanted<={r['number'] for r in d['races']}:raise ValueError('unknown or empty selection')
     for r in d['races']:
         if r['number'] not in wanted:continue
+        if r['discipline']!='sulky':raise ValueError('selected race is not ordinary sulky')
         rid=f"{r['track']}:{r['date']}:{r['number']}";source='PDF SHA256 '+d['pdf_sha256']+f" page/race {r['number']}"
         races.append(dict(race_id=rid,date=r['date'],distance=r['distance'],method=r['method'],staircase=str(r['staircase']).lower(),source=source))
         for h in r['entrants']:
