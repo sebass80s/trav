@@ -1,7 +1,6 @@
 """Synthetic source files only. Exercise real landscape PDF parsing and ATG normalization."""
 import copy
 import csv
-import json
 import sqlite3
 import subprocess
 import tempfile
@@ -119,6 +118,41 @@ class Tests(unittest.TestCase):
         r = scan(self.root, target)
         self.assertEqual((r["indexed"], len(r["errors"])), (1, 1))
         self.assertEqual(read_index(target).lookup("2024-03-02", " TEST ")["file_id"], "1")
+
+    def test_directory_lookup_without_manual_file_id(self):
+        spec = self.events[0]["program"]
+        del spec["sha256"], spec["file"]
+        spec["directory"] = "."
+        self.assertEqual(self.execute()["matched_result_races"], 1)
+        with closing(sqlite3.connect(self.db)) as db:
+            db.execute("UPDATE programs SET payload=?", (b"damaged",))
+            db.commit()
+        self.assertEqual(self.execute()["failed_events"], 1)
+
+    def test_bad_index_checksum(self):
+        self.execute()
+        (self.root / "links.csv").write_bytes(b"edited")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            pipeline.run(self.path, self.db)
+
+    def test_null_index_checksum_and_duplicate_json_fields(self):
+        self.execute()
+        doc = decode(self.path.read_bytes())
+        doc["index"]["sha256"] = None
+        self.path.write_bytes(encode(doc))
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            pipeline.run(self.path, self.db)
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            decode(b'{"id":1,"id":2}')
+
+    def test_tampered_result_and_no_trusted_key(self):
+        self.add_event(2)
+        self.sign(self.events[1], "2024-02-01T10:00:00Z")
+        self.authority = None
+        (self.root / "1.json").write_bytes(b"edited")
+        self.assertEqual(self.execute()["failed_events"], 2)
+        self.assertEqual(self.query("SELECT stage, error FROM failures ORDER BY id"),
+                         [("atg", "checksum mismatch"), ("capture", "capture needs external trust key")])
 
     def test_links(self):
         self.assertEqual(file_id(SPORTAPP + "ts123/startlist/5"), "123")

@@ -2,6 +2,7 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
 import re
 import tempfile
@@ -39,6 +40,7 @@ class Index:
         self.by_day = {}
         owners = {}
         for row in rows:
+            require(None not in row and None not in row.values(), "malformed index row")
             k = key(row["date"], row["track"])
             pid = file_id(row["url"])
             sha = row.get("sha256") or ""
@@ -58,8 +60,9 @@ class Index:
         return self.by_day[k].copy()
 
 
-def read_index(path):
-    with path.open(encoding="utf-8-sig", newline="") as stream:
+def read_index(path, sha=None):
+    raw = read_checked(path, sha) if sha is not None else path.read_bytes()
+    with io.StringIO(raw.decode("utf-8-sig"), newline="") as stream:
         rows = csv.DictReader(stream)
         require(rows.fieldnames in (COLUMNS, COLUMNS[:3]), "invalid index columns")
         return Index(rows)
@@ -67,7 +70,8 @@ def read_index(path):
 
 def read_checked(path, sha, limit=10_000_000):
     require(path.is_file() and path.stat().st_size <= limit, "file absent or oversized")
-    data = path.read_bytes()
+    with path.open("rb") as stream:
+        data = stream.read(limit + 1)
     require(len(data) <= limit and hashlib.sha256(data).hexdigest() == sha, "checksum mismatch")
     return data
 

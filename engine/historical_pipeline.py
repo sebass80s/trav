@@ -13,7 +13,7 @@ from historical_sources import (decode, digest, encode, prepare_program, prepare
                                 timing)
 from program_index import key, read_checked, read_index
 
-VERSION = 1
+VERSION = 2
 TARGET = 500
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS batch (
@@ -45,10 +45,23 @@ def plan(events):
         for n in races:
             require(type(n) is int and n > 0 and (k, n) not in seen, "invalid or overlapping race")
             seen.add((k, n))
-        sha = e["program"]["sha256"]
-        require(by_hash.setdefault(sha, k) == k, "program reused for different events")
+        sha = e["program"].get("sha256")
+        if sha:
+            require(by_hash.setdefault(sha, k) == k, "program reused for different events")
         unique[ident] = e
     return unique
+
+
+def resolve(event, index):
+    link = index.lookup(event["date"], event["track"])
+    spec = event["program"].copy()
+    if "directory" in spec:
+        require("file" not in spec, "choose directory or file")
+        spec["file"] = str(Path(spec["directory"]) / (link["file_id"] + ".pdf"))
+    if not link["sha256"]:
+        link["sha256"] = spec["sha256"]
+    spec.setdefault("sha256", link["sha256"])
+    return dict(event, program=spec), link
 
 
 def initialize(db, fingerprint):
@@ -69,6 +82,18 @@ def cached(db, table, ident):
     return decode(row[0])
 
 
+def error_code(exc):
+    # Only fixed messages may cross the parser / private-data boundary.
+    safe = {"checksum mismatch", "index hash mismatch", "wrong PDF event", "field mismatch",
+            "conditions differ", "race day absent", "file ID mismatch", "corrupt checkpoint",
+            "file absent or oversized", "invalid capture signature", "capture binding mismatch",
+            "capture needs external trust key", "missing permission_reference", "cutoff must precede event",
+            "conflicting event ID", "invalid or overlapping race", "program reused for different events",
+            "choose a private .sqlite file outside git", "index checksum required",
+            "changed manifest, index, importer or key: use a new database"}
+    return str(exc) if str(exc) in safe else type(exc).__name__
+
+
 def process(db, root, jobs, index, trust):
     report = dict(program_races=0, matched_result_races=0, attested_program_races=0,
                   attested_with_results=0, resumed_events=0, failed_events=0,
@@ -76,9 +101,7 @@ def process(db, root, jobs, index, trust):
     for ident, event in jobs.items():
         stage = "lookup"
         try:
-            link = index.lookup(event["date"], event["track"])
-            if not link["sha256"]:
-                link["sha256"] = event["program"]["sha256"]
+            event, link = resolve(event, index)
             with tempfile.TemporaryDirectory() as tmp:
                 temp = Path(tmp)
                 stage = "capture"
@@ -89,11 +112,13 @@ def process(db, root, jobs, index, trust):
                 if resumed:
                     spec = event["program"]
                     read_checked(root / spec["file"], spec["sha256"])
-                    require(program["timing"] == evidence and program["link"] == link,
+                    require(program["event_id"] == ident and program["timing"] == evidence
+                            and program["link"] == link,
                             "checkpoint evidence mismatch")
                 else:
                     card, program = prepare_program(root, event, link, temp)
                     program["timing"] = evidence
+                    program["event_id"] = ident
 
                 result = None
                 if "atg" in event:
@@ -102,9 +127,11 @@ def process(db, root, jobs, index, trust):
                     raw = read_checked(root / spec["file"], spec["sha256"], 5_000_000)
                     if resumed:
                         result = cached(db, "results", ident)
-                        require(result is not None, "missing outcome checkpoint")
+                        require(result is not None and result["event_id"] == ident,
+                                "missing or wrong outcome checkpoint")
                     else:
                         result = prepare_results(raw, event, card)
+                        result["event_id"] = ident
 
             stage = "checkpoint"
             with db:
@@ -132,7 +159,7 @@ def process(db, root, jobs, index, trust):
             # Interrupts propagate. A failed transaction cannot publish half an event.
             with db:
                 db.execute("INSERT OR REPLACE INTO failures VALUES (?,?,?)",
-                           (ident, stage, type(exc).__name__))
+                           (ident, stage, error_code(exc)))
             report["failed_events"] += 1
     report["remaining"] = max(0, TARGET - report["attested_with_results"])
     report["state"] = "incomplete" if report["failed_events"] else "complete"
@@ -150,10 +177,12 @@ def run(manifest, database, authority=None):
     data = decode(manifest.read_bytes())
     jobs = plan(data["events"])
     spec = data["index"]
-    read_checked(root / spec["file"], spec["sha256"])
-    index = read_index(root / spec["file"])
+    require(isinstance(spec["sha256"], str), "index checksum required")
+    index = read_index(root / spec["file"], spec["sha256"])
     trust = Path(authority).read_bytes() if authority else None
     fingerprint = digest(encode([VERSION, data, digest(trust) if trust else None]))
+    if not database.exists():
+        database.touch(mode=0o600, exist_ok=False)
     with closing(sqlite3.connect(database)) as db:
         # Keep one writer for the full import, including commits between events.
         db.execute("PRAGMA locking_mode=EXCLUSIVE")
@@ -172,7 +201,7 @@ if __name__ == "__main__":
     try:
         summary = run(args.manifest, args.database, args.authority)
     except Exception as exc:
-        print("Batch rejected:", type(exc).__name__, file=sys.stderr)
+        print("Batch rejected:", error_code(exc), file=sys.stderr)
         sys.exit(2)
     print(json.dumps(summary, sort_keys=True))
     sys.exit(1 if summary["failed_events"] else 0)
