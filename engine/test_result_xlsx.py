@@ -2,12 +2,12 @@ import unittest
 from result_xlsx import parse_rows, audit_against_program, HEADER
 
 def fixture():
-    return [HEADER,["Lopp 1. Starttid 18:20:26","0","0",None,None,"0","0",None,None,"0","0"],
-            ["0","1","1 TEST","Driver A","Trainer A","1/2140","14,1a","Skor runt om","S","0","0"],
-            ["0","d","2 OTHER","Driver B","Trainer B","2/2140","kubag","Skor runt om","A","0","0"],
-            ["0","0","3 THIRD (feber)",None,None,"0","0",None,None,"0","0"],
-            [" Kvallopp.  Starttid 17:40:00","0","0",None,None,"0","0",None,None,"0","0"],
-            ["0","gdk","QUALIFIER","Driver C","Trainer C","1/2140","18,0",None,None,"0","0"]]
+    return [HEADER,["Lopp 1. Starttid 18:20:26","","",None,None,"","",None,None,"",""],
+            ["","1","1 TEST","Driver A","Trainer A","1/2140","14,1a","Skor runt om","S","",""],
+            ["","d","2 OTHER","Driver B","Trainer B","2/2140","kubag","Skor runt om","A","",""],
+            ["","","3 THIRD (feber)",None,None,"","",None,None,"",""],
+            [" Kvallopp.  Starttid 17:40:00","","",None,None,"","",None,None,"",""],
+            ["","gdk","QUALIFIER","Driver C","Trainer C","1/2140","18,0",None,None,"",""]]
 
 class Tests(unittest.TestCase):
     def test_extract(self):
@@ -19,6 +19,15 @@ class Tests(unittest.TestCase):
         self.assertTrue(r["entries"][2]["scratched"])
         self.assertEqual(d["excluded_sections"][0]["rows"],1)
         self.assertFalse(d["registry_ids_verified"])
+
+    def test_empty_shared_string_is_not_zero_placement(self):
+        rows=fixture()
+        rows[3][1]="0"
+        d=parse_rows(rows,"Testbana","2026-12-01")
+        self.assertEqual(d["races"][0]["entries"][1]["place"],0)
+        self.assertFalse(d["races"][0]["entries"][1]["scratched"])
+        self.assertIsNone(d["races"][0]["entries"][0]["odds_raw"])
+        self.assertTrue(d["races"][0]["entries"][2]["scratched"])
 
     def test_unknown_and_duplicate(self):
         for row,col,value in [(1,0,"unknown"),(3,2,"1 OTHER"),(3,1,"1"),(3,5,"0")]:

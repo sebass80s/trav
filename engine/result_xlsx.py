@@ -13,7 +13,7 @@ from datetime import date
 from xml.etree import ElementTree as ET
 
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
-HEADER = ["0","Plac.","Häst","Kusk/Ryttare","Tränare","Spår/Dist.","Tid","Skor","Vagn","Odds","Plats"]
+HEADER = ["","Plac.","Häst","Kusk/Ryttare","Tränare","Spår/Dist.","Tid","Skor","Vagn","Odds","Plats"]
 
 
 def read_rows(path):
@@ -64,7 +64,7 @@ def parse_rows(rows, track, event_date):
         if len(row) != 11:
             raise ValueError("unexpected column count")
         a, place, horse, driver, trainer, slot, timing, shoes, sulky, odds, place_odds = row
-        if a != "0":
+        if a not in ("", None):
             m = re.fullmatch(r"Lopp (\d+)\.\s+Starttid (\d{2}:\d{2}:\d{2})",a or "")
             if m:
                 n = int(m[1])
@@ -88,7 +88,7 @@ def parse_rows(rows, track, event_date):
         n,name = int(m[1]),m[2].strip()
         if any(e["number"]==n for e in current["entries"]):
             raise ValueError("duplicate entrant number")
-        scratch = slot=="0" and timing=="0" and place=="0" and not driver and not trainer
+        scratch = not any((slot, timing, place, driver, trainer, shoes, sulky, odds, place_odds))
         if scratch:
             e=dict(number=n,horse_label=name,scratched=True,source_row=i)
         else:
@@ -104,7 +104,7 @@ def parse_rows(rows, track, event_date):
                    trainer_label=trainer,raw_time=timing,
                    km_seconds=60+float(t[1]+"."+t[2]) if t else None,
                    gallop=bool(t[4]) if t else True if timing.endswith("g") else None,
-                   shoes=shoes,sulky=sulky,odds_raw=odds,place_odds_raw=place_odds)
+                   shoes=shoes,sulky=sulky,odds_raw=odds or None,place_odds_raw=place_odds or None)
         current["entries"].append(e)
     if not races: raise ValueError("no races")
     for r in races:
