@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Run standard-library tests
+      - name: Install PDF parser dependency
+        run: python3 -m pip install -r engine/requirements-pdf.txt
+      - name: Run research engine tests
         working-directory: engine
         run: python3 -m unittest discover -v
