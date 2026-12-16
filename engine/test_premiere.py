@@ -66,3 +66,12 @@ class Tests(unittest.TestCase):
         d=fixture();d.update(participants=2,budget_sek="0.51",row_price_sek="0.51")
         r=construct(d)
         self.assertEqual(r["contributions_ore"],[26,25])
+
+    def test_explicit_hypothetical_field(self):
+        d=fixture();d.update(active_field_confirmed=False,hypothetical_field=True)
+        r=construct(d)
+        self.assertEqual(r["kind"],"hypothetical_rank_system")
+        self.assertTrue(r["hypothetical_field"])
+        self.assertFalse(r["validated_for_play"])
+        d["active_field_confirmed"]=True
+        with self.assertRaises(ValueError):construct(d)

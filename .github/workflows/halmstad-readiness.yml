@@ -1,4 +1,4 @@
-name: Halmstad premiere PDF readiness
+name: Halmstad preliminary paper system
 on:
   push:
     branches: [miljontrav-v0.2]
@@ -24,6 +24,8 @@ jobs:
           from ingest import normalize
           from engine import calculate, WEIGHTS
           from rank_audit import variants
+          from premiere import construct
+          from datetime import datetime, timezone
           expected="b63078465a6ac6804343001365aafe5c59bd904b669ba121942de59c28645103"
           with tempfile.TemporaryDirectory() as tmp:
               path=Path(tmp)/"616862.pdf"
@@ -53,4 +55,18 @@ jobs:
               print("HALMSTAD_READINESS",json.dumps(dict(status="pdf_only_preflight",model=score["version"],cutoff=score["as_of"],
                   races=len(races),printed=len(rows),coverage=score["mean_coverage_pct"],availability=availability,fields=fields,
                   active_field_verified=False,market_verified=False,system_generated=False),sort_keys=True))
+              now=datetime.now(timezone.utc)
+              first=datetime.fromisoformat("2026-12-19T15:00:00+01:00")
+              assert now<first
+              legs=[]
+              for i,r in enumerate(races,1):
+                  rid=f'Halmstad:2026-12-19:{r["number"]}'
+                  legs.append(dict(leg=i,race_id=rid,entries=[dict(number=s["horse_number"],score=s["partial_score"],coverage=s["coverage_pct"]) for s in rows if s["race_id"]==rid]))
+              result=construct(dict(kind="experimental_rank_input",pool="V75",budget_sek="200.00",
+                  participants=2,row_price_sek="0.60",captured_at=now.isoformat(),first_start_at=first.isoformat(),
+                  field_source="hypothetical all printed starters; current scratches not confirmed",
+                  price_source="ATG published V75 rules",model_version=score["version"],
+                  score_source="checksum-locked PDF only",active_field_confirmed=False,hypothetical_field=True,legs=legs))
+              assert result["hypothetical_field"] and not result["validated_for_play"]
+              print("PAPER_SYSTEM",json.dumps(dict(rows=result["rows"],cost_ore=result["cost_ore"],contributions_ore=result["contributions_ore"],selection=result["selection"],hypothetical_field=True,market_used=False),sort_keys=True))
           PY

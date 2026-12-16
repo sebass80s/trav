@@ -33,7 +33,9 @@ def construct(doc):
     require(captured<first_start,"capture must precede first start")
     require(all(isinstance(doc.get(k),str) and doc[k].strip() for k in
                 ("field_source","price_source","model_version","score_source")),"missing provenance")
-    require(doc.get("active_field_confirmed") is True,"active field confirmation required")
+    hypothetical=doc.get("hypothetical_field") is True
+    require(doc.get("active_field_confirmed") is True or hypothetical,"active field confirmation required")
+    require(not (hypothetical and doc.get("active_field_confirmed") is True),"conflicting field status")
     limit=budget//price
     seen=set()
     dp={1:(Fraction(1),())}
@@ -84,13 +86,13 @@ def construct(doc):
     contributions=[share+int(i<remainder) for i in range(participants)]
     require(sum(contributions)==cost and cost<=budget,"budget accounting mismatch")
     return dict(participants=participants,
-        contributions_ore=contributions,kind="experimental_rank_system",pool=pool,model_version=doc["model_version"],
+        contributions_ore=contributions,kind="hypothetical_rank_system" if hypothetical else "experimental_rank_system",pool=pool,model_version=doc["model_version"],
         captured_at=doc["captured_at"],first_start_at=doc["first_start_at"],rows=rows,
         cost_ore=rows*price,budget_ore=budget,row_price_ore=price,selection=selection,
         objective="fixed_ordinal_rank_utility_not_probability",
         win_probability=None,expected_return=None,validated_for_play=False,
         provenance=dict(field=doc["field_source"],price=doc["price_source"],score=doc["score_source"]),
-        active_field_independently_verified=False,
+        active_field_independently_verified=False,hypothetical_field=hypothetical,
         limitations=["source declarations require independent verification","rank-only objective ignores dividends and market value",
                      "ties broken by start number","recheck scratches and price before any submission"])
 
