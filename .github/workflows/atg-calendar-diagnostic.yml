@@ -1,0 +1,32 @@
+name: ATG ambiguous calendar diagnostic
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/atg-calendar-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect ambiguous date and known monté control
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import json
+          from atg_collect import Client,candidates,game,inventory
+          client=Client()
+          for day,pool in [("2026-11-28","V85"),("2026-12-01","V64")]:
+              ids=candidates(client.fetch("calendar/day/"+day),pool,day)
+              print("CANDIDATES",day,pool,json.dumps(ids))
+              if len(ids)>3:
+                  print("SKIPPED",day,"too many candidates")
+                  continue
+              for gid in ids:
+                  rows=inventory(game(client,day,pool,gid),day)
+                  print("GAME_INVENTORY",day,gid,json.dumps(rows,ensure_ascii=False,sort_keys=True))
+                  print("TOTALS",day,gid,len(rows),sum(r["actual"] for r in rows))
+          print("REQUESTS",client.requests)
+          PY

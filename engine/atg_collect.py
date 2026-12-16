@@ -13,7 +13,7 @@ from atg_result_adapter import normalize
 POOLS={"V64","V75","V85","V86"}
 BASE="https://www.atg.se/services/racinginfo/v1/api/"
 
-def candidate(calendar,pool,day):
+def candidates(calendar,pool,day):
     if pool not in POOLS or date.fromisoformat(day).isoformat()!=day:
         raise ValueError("invalid pool or date")
     found=set()
@@ -26,8 +26,15 @@ def candidate(calendar,pool,day):
         elif isinstance(v,list):
             for x in v: visit(x)
     visit(calendar)
-    if len(found)!=1: raise ValueError("no unique finished game")
-    return next(iter(found))
+    return sorted(found)
+
+def candidate(calendar,pool,day,game_id=None):
+    found=candidates(calendar,pool,day)
+    if game_id is not None:
+        if game_id not in found: raise ValueError("game ID not in finished calendar")
+        return game_id
+    if len(found)!=1: raise ValueError(f"expected unique finished game, found {len(found)}")
+    return found[0]
 
 class Client:
     def __init__(self):
@@ -53,8 +60,8 @@ class Client:
         self.cache[path]=data
         return data
 
-def game(client,day,pool):
-    gid=candidate(client.fetch("calendar/day/"+day),pool,day)
+def game(client,day,pool,game_id=None):
+    gid=candidate(client.fetch("calendar/day/"+day),pool,day,game_id)
     g=client.fetch("games/"+gid)
     if g.get("id")!=gid or g.get("type")!=pool or g.get("status")!="results":
         raise ValueError("game mismatch")
@@ -73,9 +80,14 @@ def inventory(g,day):
         if not isinstance(terms,list) or not all(isinstance(t,str) for t in terms):
             raise ValueError("unknown terms layout")
         text=" ".join([str(r.get("name") or "")]+terms).casefold()
-        groups[key]=dict(track=track,race=r["number"],sport=r.get("sport"),
+        nums=[s["number"] for s in r["starts"]]
+        scratches=r["result"].get("scratchings",[])
+        if (not isinstance(scratches,list) or any(type(n) is not int or n<1 for n in nums+scratches)
+            or len(set(nums))!=len(nums) or len(set(scratches))!=len(scratches) or not set(scratches)<=set(nums)):
+            raise ValueError("invalid inventory field")
+        groups[key]=dict(track=track,country=r["track"].get("countryCode"),race=r["number"],sport=r.get("sport"),
             method=r.get("startMethod"),monté_text="monté" in text or "monte" in text,
-            starts=len(r["starts"]),scratchings=len(r["result"].get("scratchings",[])))
+            starts=len(nums),scratchings=len(scratches),actual=len(nums)-len(scratches))
     return sorted(groups.values(),key=lambda x:(x["track"],x["race"]))
 
 def collect(client,manifest):
@@ -86,6 +98,6 @@ def collect(client,manifest):
     for case in manifest:
         if case.get("discipline_reviewed") is not True:
             raise ValueError("explicit discipline review required")
-        g=game(client,case["date"],case["pool"])
+        g=game(client,case["date"],case["pool"],case.get("game_id"))
         docs.append(normalize(g,case["races"],case["date"],case["track"]))
     return docs

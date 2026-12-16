@@ -1,5 +1,5 @@
 import unittest
-from atg_collect import candidate,inventory,collect
+from atg_collect import candidate,candidates,inventory,collect
 from test_atg_result_adapter import sample
 
 class Tests(unittest.TestCase):
@@ -12,5 +12,19 @@ class Tests(unittest.TestCase):
         out=inventory(g,"2026-12-01")
         self.assertTrue(out[0]["monté_text"])
         self.assertEqual(out[0]["starts"],3)
+        self.assertEqual(out[0]["actual"],2)
     def test_review_required(self):
         with self.assertRaises(ValueError):collect(None,[{"date":"2026-12-01","pool":"V64"}])
+
+    def test_explicit_game(self):
+        day="2026-11-28"
+        ids=["V85_"+day+"_1_5","V85_"+day+"_2_5"]
+        c={"games":[dict(id=i,status="results") for i in ids]}
+        self.assertEqual(candidates(c,"V85",day),ids)
+        self.assertEqual(candidate(c,"V85",day,ids[1]),ids[1])
+        with self.assertRaises(ValueError):candidate(c,"V85",day,"unknown")
+        self.assertEqual(candidates({},"V85",day),[])
+
+    def test_invalid_scratches(self):
+        g=sample();g["races"][0]["result"]["scratchings"]=[999]
+        with self.assertRaises(ValueError):inventory(g,"2026-12-01")
