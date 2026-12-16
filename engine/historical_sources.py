@@ -127,3 +127,37 @@ def prepare_results(raw, event, card):
         starters = {s["number"]: label(s["horse"]["name"]) for s in race["starts"]}
         require(horses == starters and all(horses.values()), "field mismatch")
     return dict(source=provenance, outcomes=result, eligible_for_calibration=False)
+
+
+def prepare_xlsx(raw, event, card, temp):
+    """Match the official whole-day result export to the printed field before selection."""
+    from result_xlsx import parse, audit_against_program
+
+    spec = event["xlsx"]
+    provenance = source(spec)
+    date = event["date"]
+    require(instant(spec["retrieved_at"]).astimezone(STOCKHOLM).date() >= day(date),
+            "results retrieved before event")
+    path = temp / "results.xlsx"
+    path.write_bytes(raw)
+    track = card["races"][0]["track"]
+    results = parse(path, track, date)
+    require(results["xlsx_sha256"] == provenance["sha256"], "checksum mismatch")
+    audit = audit_against_program(results, card, event["races"])
+    require(audit["all_labels_match"], "field mismatch")
+    races = []
+    for r in results["races"]:
+        n = r["number"]
+        if n not in event["races"]:
+            continue
+        active = [e for e in r["entries"] if not e["scratched"]]
+        scratches = sorted(e["number"] for e in r["entries"] if e["scratched"])
+        races.append(dict(race=n, date=date, track=track, start_time=r["start_time"],
+                          source_race_id=f"st-local:{date}:{key(date, track)[1]}:{n}",
+                          printed=len(r["entries"]), actual_starters=len(active),
+                          scratches=scratches, entries=active))
+    outcomes = dict(kind="retrospective_result_only", source="Svensk Travsport XLSX",
+                    event_date=date, races=races, registry_ids_verified=False,
+                    event_identity_basis="PDF header and field match, date absent from workbook",
+                    market_timestamp_verified=False, audit=audit)
+    return dict(source=provenance, outcomes=outcomes, eligible_for_calibration=False)

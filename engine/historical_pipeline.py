@@ -10,7 +10,7 @@ from pathlib import Path
 
 from engine import day, require
 from historical_sources import (decode, digest, encode, prepare_program, prepare_results,
-                                timing)
+                                prepare_xlsx, timing)
 from program_index import key, read_checked, read_index
 
 VERSION = 2
@@ -22,6 +22,7 @@ def plan(events):
     require(isinstance(events, list) and events, "empty batch")
     unique, seen, by_hash = {}, set(), {}
     for e in events:
+        require(not ("atg" in e and "xlsx" in e), "choose one result source")
         ident = e["id"]
         require(isinstance(ident, str) and ident.strip(), "empty event ID")
         if ident in unique:
@@ -73,7 +74,8 @@ def cached(db, table, ident):
 
 def error_code(exc):
     # Only fixed messages may cross the parser / private-data boundary.
-    safe = {"checksum mismatch", "index hash mismatch", "wrong PDF event", "field mismatch",
+    safe = {"choose one result source", "distance mismatch", "different field numbers",
+            "checksum mismatch", "index hash mismatch", "wrong PDF event", "field mismatch",
             "conditions differ", "race day absent", "file ID mismatch", "corrupt checkpoint",
             "file absent or oversized", "invalid capture signature", "capture binding mismatch",
             "capture needs external trust key", "missing permission_reference", "cutoff must precede event",
@@ -110,16 +112,19 @@ def process(db, root, jobs, index, trust):
                     program["event_id"] = ident
 
                 result = None
-                if "atg" in event:
-                    stage = "atg"
-                    spec = event["atg"]
+                if "atg" in event or "xlsx" in event:
+                    stage = "xlsx" if "xlsx" in event else "atg"
+                    spec = event[stage]
                     raw = read_checked(root / spec["file"], spec["sha256"], 5_000_000)
                     if resumed:
                         result = cached(db, "results", ident)
                         require(result is not None and result["event_id"] == ident,
                                 "missing or wrong outcome checkpoint")
                     else:
-                        result = prepare_results(raw, event, card)
+                        if stage == "xlsx":
+                            result = prepare_xlsx(raw, event, card, temp)
+                        else:
+                            result = prepare_results(raw, event, card)
                         result["event_id"] = ident
 
             stage = "checkpoint"
