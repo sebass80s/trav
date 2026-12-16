@@ -1,0 +1,21 @@
+# Miljontrav reusable engine v0.2c (research)
+2026-12-16. Generic normalized JSON input, standard-library Python. Halmstad-specific scripts under research/ remain frozen. No live collector or odds inputs in this engine. No calibrated probabilities.
+
+## Running
+- python engine/test_engine.py
+- python engine/engine.py input.json > output.json
+- Optional arithmetic regression: python engine/test_engine.py /path/to/expanded_model.csv
+
+## Input contract
+Root: as_of (ISO calendar date), races (nonempty array). Each race: id (unique string), date, distance (nominal metres), method (auto/volt), optional staircase boolean, entrants array. Each entrant: number (positive integer, not necessarily consecutive), horse_id (stable unique string within race), spot (actual supplied starting slot), handicap (metres, default 0), history array; optional scratched boolean, driver, stable, start_reference.
+Each historical row: race_id (unique within horse history), date ISO, discipline ("sulky" for included races), distance in metres, method (auto/volt), finish (positive integer, 0 unplaced, "d" disqualified), gallop (boolean or null), optional scratched boolean, km_seconds (full seconds/km, e.g. 74.2, not 14.2), first_prize_sek (positive SEK), comparable_track (true only when track conditions verified comparable). No invented values: unknown time/prize/gallop = null. Unknown finish is not supported; exclude separately and document missingness. No same-day histories: conservative date-only cutoff.
+Counts objects for driver/stable/start_reference: starts, wins, from, through (ISO dates inclusive), source, complete (boolean). Require through before cutoff. Stable must cover exactly preceding 30 completed calendar days, driver at least 20 starts, stable at least 20 starts, start reference at least 50 starts. Driver period and geographic scope must be harmonized upstream; no automatic equivalence check. Start reference adds method, distance_group (sprint <1800m, medium <2400m, long otherwise), spot, handicap, staircase; must match entrant conditions. Source/scope comparability and availability before cutoff must be established upstream; date checks alone do not prove absence of leakage. Historical source provenance and retrieval timestamp retained with inputs outside engine. Missing optional objects = unavailable.
+Output JSON: model version, cutoff, input SHA256, per horse features, coverage, neutral-imputed composite and missing-input bounds, evidence counts and raw transforms, mean coverage.
+
+## Method
+Weights unchanged. 90-day history, 30-day half-life, placement rubric unchanged, at least two observations for form/gait/times/prizes. Unknown gallop does not imply no gallop. Distances within +/-100m of nominal; Beta(2,2) contrast with at least two starts on either side. Percentiles of speed, purse proxy, driver, start reference and stable within observed race field require at least three observed horses. Counts thresholds and distance grouping are preliminary design choices, not statistically fitted. Start statistics are a proxy, not causal; need compatible denominators and separate volt/handicap strata. Neutral midpoint for missing inputs and mathematical bounds unchanged. No probability calibration or external validation.
+Unlike v0.2b, extended historical purses can be included and new reference counts must have explicit date window/denominator. Actual Halmstad source rows have not been converted to this contract. Do not compare versions as though their features were identical.
+
+## Verified locally
+Eight unittest cases passed on the engine, including two synthetic rounds with different dates, sizes and start methods, year rollover, arbitrary numbers, scratch, missing values, invalid/duplicate/future inputs, stale stable counts and mismatched reference. CLI smoke test returned four synthetic rows. Arithmetic regression against frozen Halmstad expanded_model.csv reproduced 92 rows (all four score/coverage/bound fields to floating tolerance). This is not a full end-to-end rerun on real data. Original Halmstad files unchanged.
+Open work: verified data adapters and full provenance, real complete stable/volt counts, richer histories, end-to-end real-data regression, historical validation and reusable outcome evaluation. No GitHub Actions run. No raw-data redistribution.
