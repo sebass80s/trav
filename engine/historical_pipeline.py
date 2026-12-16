@@ -148,6 +148,10 @@ def process(db, root, jobs, index, trust):
                 report["attested_program_races"] += n
                 if result:
                     report["attested_with_results"] += n
+        except sqlite3.OperationalError:
+            # A disk or locking error may make a second write impossible.
+            # Keep the transaction rolled back and resume from the last commit.
+            raise
         except Exception as exc:
             # Parser exception strings can contain names and other source text.
             # Interrupts propagate. A failed transaction cannot publish half an event.

@@ -3,12 +3,13 @@ import argparse
 import json
 import os
 import tempfile
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from engine import day, require
-from historical_pipeline import private_path, run
+from historical_pipeline import error_code, private_path, run
 from historical_sources import decode, digest, encode, instant
 from program_discovery import CATALOG
 from program_index import checked_card, key, read_index, read_checked
@@ -57,23 +58,29 @@ def ingest_day(date, track, directory, permission, *, index=CATALOG, download=Fa
     root = Path(directory).resolve()
     db = private_path(root / "import.sqlite")
     catalog = Path(index).resolve()
+    # Resume against the exact catalog copied into this job, even after new discoveries.
+    if (root / "index.csv").is_file() and (root / "manifest.json").is_file():
+        catalog = root / "index.csv"
+        read_checked(catalog, decode((root / "manifest.json").read_bytes())["index"]["sha256"])
     sha = digest(catalog.read_bytes())
     link = read_index(catalog, sha).lookup(date, track)
     pid = link["file_id"]
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     pdf = root / (pid + ".pdf")
     receipt = root / (pid + ".retrieval.json")
+    saved = decode(receipt.read_bytes()) if receipt.exists() else None
     if pdf.exists():
         require(pdf.stat().st_size <= LIMIT, "oversized PDF")
         raw = pdf.read_bytes()
     else:
         require(download and not retrieved_at, "missing local PDF or conflicting retrieval time")
         raw = fetch(link["url"])
-        retrieved_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if not saved:
+            retrieved_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     actual = digest(raw)
     require(not link["sha256"] or link["sha256"] == actual, "index hash mismatch")
-    if receipt.exists():
-        saved = decode(receipt.read_bytes())
+    if saved:
+        require(saved["sha256"] == actual, "checksum mismatch")
         retrieved_at = retrieved_at or saved["retrieved_at"]
     instant(retrieved_at)
     with tempfile.TemporaryDirectory() as tmp:
@@ -129,6 +136,7 @@ if __name__ == "__main__":
     try:
         summary = ingest_day(**options)
     except Exception as exc:
-        cli.exit(2, f"Day import stopped ({type(exc).__name__}): {exc}\n")
+        detail = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else error_code(exc)
+        cli.exit(2, f"Day import stopped ({detail})\n")
     print(json.dumps(summary, sort_keys=True))
     raise SystemExit(1 if summary["failed_events"] else 0)
