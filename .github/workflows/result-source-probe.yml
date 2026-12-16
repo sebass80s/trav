@@ -1,0 +1,63 @@
+name: Result source single-day probe
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/result-source-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect one public calendar and at most one completed game
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error, re, time
+          base="https://www.atg.se/services/racinginfo/v1/api/"
+          def fetch(path):
+              req=urllib.request.Request(base+path,headers={"Accept":"application/json","User-Agent":"trav-research-single-day-probe/0.1"})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  raw=r.read(5_000_001)
+                  if len(raw)>5_000_000: raise ValueError("response too large")
+                  return json.loads(raw)
+          try:
+              d=fetch("calendar/day/2026-12-01")
+          except urllib.error.HTTPError as e:
+              print("CALENDAR_HTTP",e.code)
+              raise SystemExit(1)
+          print("CALENDAR_KEYS", sorted(d))
+          candidates=[]
+          def visit(v):
+              if isinstance(v,dict):
+                  i=v.get("id")
+                  if isinstance(i,str) and re.fullmatch(r"V64_2026-12-01_\d+_\d+",i) and v.get("status")=="results":
+                      candidates.append(i)
+                  for item in v.values(): visit(item)
+              elif isinstance(v,list):
+                  for item in v: visit(item)
+          visit(d)
+          candidates=sorted(set(candidates))
+          print("FINISHED_V64_CANDIDATES",len(candidates))
+          if len(candidates)!=1:
+              print("No unique candidate; no further request")
+              raise SystemExit(0)
+          time.sleep(2)
+          try:
+              g=fetch("games/"+candidates[0])
+          except urllib.error.HTTPError as e:
+              print("GAME_HTTP",e.code)
+              raise SystemExit(1)
+          print("GAME_KEYS",sorted(g))
+          races=g.get("races",[])
+          if not isinstance(races,list): raise ValueError("unknown race layout")
+          print("RACE_COUNT",len(races))
+          for r in races:
+              starts=r.get("starts",[])
+              if not isinstance(starts,list): raise ValueError("unknown start layout")
+              print("RACE_SCHEMA",r.get("number"),r.get("track",{}).get("name")=="Eskilstuna",len(starts),sorted(r))
+              for key in ["horse","driver","trainer","result","pools"]:
+                  vals=[s.get(key) for s in starts]
+                  print("FIELD_SCHEMA",key,sum(v is not None for v in vals),sorted({k for v in vals if isinstance(v,dict) for k in v}))
+          PY
