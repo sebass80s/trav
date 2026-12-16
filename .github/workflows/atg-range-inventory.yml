@@ -1,0 +1,26 @@
+name: ATG historical range inventory
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/atg-range-inventory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect four explicit historical dates
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import json
+          from atg_collect import Client,game,inventory
+          client=Client()
+          for day in ["2026-10-31","2026-11-07","2026-11-21","2026-11-28"]:
+              g=game(client,day,"V85")
+              rows=inventory(g,day)
+              print("INVENTORY",day,json.dumps(rows,ensure_ascii=False,sort_keys=True))
+          print("REQUESTS",client.requests)
+          PY
