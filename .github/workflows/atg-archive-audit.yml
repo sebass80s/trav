@@ -1,0 +1,57 @@
+name: ATG three-event archive audit
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/atg-archive-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce bounded known-event result archive in memory
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import json,re,time,urllib.request
+          from atg_result_adapter import normalize
+          from atg_result_archive import combine
+          base="https://www.atg.se/services/racinginfo/v1/api/"
+          def fetch(path):
+              req=urllib.request.Request(base+path,headers={"Accept":"application/json","User-Agent":"trav-research-archive-audit/0.1"})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  raw=r.read(5_000_001)
+                  if len(raw)>5_000_000: raise ValueError("response too large")
+              time.sleep(2)
+              return json.loads(raw)
+          def game_id(calendar,pool,day):
+              found=set()
+              def visit(v):
+                  if isinstance(v,dict):
+                      i=v.get("id")
+                      if isinstance(i,str) and re.fullmatch(pool+"_"+day+r"_\d+_\d+",i) and v.get("status")=="results":
+                          found.add(i)
+                      for x in v.values(): visit(x)
+                  elif isinstance(v,list):
+                      for x in v: visit(x)
+              visit(calendar)
+              if len(found)!=1: raise ValueError("no unique finished game")
+              return next(iter(found))
+          cases=[("2026-11-04","V86","Jägersro",[5,6,7,8],42),
+                 ("2026-11-14","V85","Eskilstuna",list(range(5,13)),99),
+                 ("2026-12-01","V64","Eskilstuna",[4,5,6,8,9],54)]
+          docs=[]
+          for day,pool,track,selected,expected in cases:
+              g=fetch("games/"+game_id(fetch("calendar/day/"+day),pool,day))
+              d=normalize(g,selected,day,track)
+              assert sum(r["actual_starters"] for r in d["races"])==expected
+              docs.append(d)
+          archive=combine(docs,"2026-12-01")
+          print("ARCHIVE_SUMMARY",json.dumps(archive["summary"],sort_keys=True))
+          assert archive["summary"]==dict(unique_races=17,actual_starts=195,earlier_races=12,later_races=5,dates=3)
+          repeated=combine(docs+docs,"2026-12-01")
+          assert repeated["duplicates"]==17 and repeated["summary"]==archive["summary"]
+          print("DUPLICATE_CHECK",repeated["duplicates"])
+          PY
