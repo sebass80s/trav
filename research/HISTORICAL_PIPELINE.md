@@ -184,3 +184,7 @@ Vid införandet var repot offentligt. En läsande kontroll mot GitHub stoppade v
 ## Senaste verifiering av dagsimporten
 
 Kodcommit `68d830f` klarade 157 tester lokalt och i [GitHub Actions 49865425482](https://github.com/sebass80s/trav/actions/runs/49865425482). De 13 tillkommande testerna täcker bland annat rubriker, kolliderande länkar, nekad åtkomst utan omförsök, ändrat index vid återstart, lokala PDF- och XLSX-filer, namnkonflikt och dubblettkontroll i sökkön. Den verkliga pilotkörningen gjordes lokalt. Inga externa datakällor hämtas i testjobbet.
+
+## Integration with research engine
+
+Merged Codex branch at 50456ed via PR #1 into miljontrav-v0.2 (merge d823ace). Import version raised to 3: ATG label matching now calls the same strict match_label helper as the verified PDF/ATG backtest. Terminal country code is accepted only with matching explicit ATG nationality; an optional preceding program asterisk is allowed. Older version-2 databases must be reimported into a new database from private inputs, not silently migrated. XLSX matching unchanged. Neither signed timestamps nor genuine historical coverage are inferred. Combined tests pending. No new data acquisition, database upload, visibility change or weight change.

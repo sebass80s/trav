@@ -13,7 +13,7 @@ from historical_sources import (decode, digest, encode, prepare_program, prepare
                                 prepare_xlsx, timing)
 from program_index import key, read_checked, read_index
 
-VERSION = 2
+VERSION = 3
 TARGET = 500
 SCHEMA = Path(__file__).with_name("historical_schema.sql").read_text(encoding="utf-8")
 

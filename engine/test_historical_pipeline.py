@@ -13,7 +13,7 @@ from unittest.mock import patch
 import fitz
 
 import historical_pipeline as pipeline
-from historical_sources import decode, digest, encode
+from historical_sources import decode, digest, encode, prepare_results
 from parse_program import MONTHS
 from program_index import CDN, SPORTAPP, Index, file_id, read_index, scan
 from test_pdf_atg_backtest import fixture
@@ -263,3 +263,22 @@ class Tests(unittest.TestCase):
         again = self.execute()
         self.assertEqual(again["resumed_events"], 64)
         self.assertEqual(again["attested_with_results"], 500)
+
+    def test_country_suffix_shared_matcher(self):
+        day0=self.events[0]["date"]
+        card,_,game=fixture()
+        event=self.events[0]
+        card["races"][0]["entrants"][0]["name"]="H1* (US)"
+        game["id"]="V64_"+day0+"_1_4"
+        race=game["races"][0]
+        race["date"]=day0
+        horse=race["starts"][0]["horse"]
+        horse["nationality"]="US"
+        raw=encode(game)
+        event["atg"]["sha256"]=digest(raw)
+        self.assertEqual(len(prepare_results(raw,event,card)["outcomes"]["races"]),1)
+        horse["nationality"]="FR"
+        raw=encode(game)
+        event["atg"]["sha256"]=digest(raw)
+        with self.assertRaisesRegex(ValueError,"field mismatch"):
+            prepare_results(raw,event,card)

@@ -11,7 +11,7 @@ from atg_collect import select_swedish_trot
 from atg_result_adapter import normalize as normalize_game
 from engine import day, require
 from ingest import normalize as normalize_input
-from pdf_atg_backtest import label
+from pdf_atg_backtest import label, match_label
 from program_adapter import export
 from program_index import checked_card, key, read_checked
 
@@ -122,10 +122,12 @@ def prepare_results(raw, event, card):
         printed = cards[n]
         require(printed["distance"] == race["distance"] and printed["method"] ==
                 {"volte": "volt", "auto": "auto"}[race["startMethod"]], "conditions differ")
-        horses = {h["number"]: label(h["name"]).removesuffix("*").rstrip()
-                  for h in printed["entrants"]}
-        starters = {s["number"]: label(s["horse"]["name"]) for s in race["starts"]}
-        require(horses == starters and all(horses.values()), "field mismatch")
+        horses = {h["number"]: h["name"] for h in printed["entrants"]}
+        starters = {s["number"]: s["horse"] for s in race["starts"]}
+        require(set(horses) == set(starters) and all(label(v) for v in horses.values())
+                and all(match_label(v, starters[n]) in
+                        ("exact", "program_asterisk", "country_confirmed")
+                        for n, v in horses.items()), "field mismatch")
     return dict(source=provenance, outcomes=result, eligible_for_calibration=False)
 
 
