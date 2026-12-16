@@ -1,0 +1,51 @@
+name: PDF XLSX field fingerprint audit
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/result-field-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r engine/requirements-pdf.txt
+      - name: Compare PDF with locally computed XLSX field fingerprints
+        run: |
+          set -eu
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsS --max-time 25 --max-filesize 5000000 'https://cdn.travsport.se/startlists/trot/sport/616824.pdf' -o "$tmp/card.pdf"
+          echo "8f05499f2acddaafe1c368699fd8469cef7f879e6f6790a52753fc5a963ffdde  $tmp/card.pdf" | sha256sum -c
+          PYTHONPATH=engine python - "$tmp/card.pdf" <<'PY'
+          import hashlib,json,sys
+          from parse_program import parse
+          expected={
+              1:"d814c4c0878bce033378b5153f7b884c1109336279c497d00d6c8286bc4b0b82",
+              2:"1b3c28f724f7142f52ffa37f2ed97247c0bb0c02ee35440c1761ec35a50f2421",
+              3:"24a9b397907e1d3b3e856e76a0700f05460ec9f2827134479d4dd483587ccfe3",
+              4:"31dfacfc748d3243e702024598c3ad3fea0b67b1f8128328d43bdb3fe5a3ab73",
+              5:"af1df7e864bcefbfb9105fcf665859144bc9d21e85277861be4ffae13be249ce",
+              6:"a31487ecd8f1b6c7cf73c0c3d7bcd1dd4f5384459851e3280176b4ce90ba64f7",
+              8:"fc89332c0a088c6d2b2959a95114170d622379c7a8dabcdb716127e8bc3f829e",
+              9:"9a8cbad08dd1e41d0eb2e908e381744ec2e323931a9b72d4ea6e43d5ff75337a",
+              10:"89cb6b1f22a987636516d99fc0f34d09c3feee435df3c04cd6b19dff2c385dcd"}
+          seen=set()
+          matches=0
+          for r in parse(sys.argv[1])["races"]:
+              n=r["number"]
+              if n not in expected: continue
+              assert r["date"]=="2026-12-01" and r["discipline"]=="sulky"
+              rows=sorted([h["number"]," ".join(h["name"].casefold().split())] for h in r["entrants"])
+              digest=hashlib.sha256(json.dumps(rows,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+              ok=digest==expected[n]
+              print("FIELD_MATCH",n,len(rows),ok)
+              matches+=ok
+              seen.add(n)
+          assert seen==set(expected)
+          print("MATCHED_FIELDS",matches,len(expected))
+          assert matches==len(expected)
+          PY
