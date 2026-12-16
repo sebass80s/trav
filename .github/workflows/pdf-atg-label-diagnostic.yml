@@ -1,0 +1,51 @@
+name: PDF ATG label diagnostic
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/pdf-atg-label-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r engine/requirements-pdf.txt
+      - name: Reproduce PDF scores before requesting historical outcomes
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import hashlib,json,tempfile,urllib.request
+          from pathlib import Path
+          from datetime import date,timedelta
+          from parse_program import parse
+          from program_adapter import export
+          from ingest import normalize
+          from engine import calculate
+          from atg_collect import Client,game
+          from atg_label_diagnostics import diagnostics
+          cases=[
+             ("2026-11-04","V86","Jägersro",[5,6,7,8],"616769","920da5cc4fdd6e00bb55a13c3563750c05cf96890761fc7f23be80331f2cdc7d"),
+             ("2026-11-14","V85","Eskilstuna",list(range(5,13)),"616788","00c782a53ffff00d34b84c4c9dc1926aaf83d19c21d6b95d7da8ec1236a43f50"),
+             ("2026-12-01","V64","Eskilstuna",[4,5,6,8,9],"616824","8f05499f2acddaafe1c368699fd8469cef7f879e6f6790a52753fc5a963ffdde")]
+          prepared=[]
+          with tempfile.TemporaryDirectory() as tmp:
+              for day,pool,track,selected,pid,sha in cases:
+                  url="https://cdn.travsport.se/startlists/trot/sport/"+pid+".pdf"
+                  with urllib.request.urlopen(url,timeout=20) as response:
+                      data=response.read(5_000_001)
+                  if len(data)>5_000_000 or hashlib.sha256(data).hexdigest()!=sha:
+                      raise ValueError("PDF checksum or size mismatch")
+                  pdf=Path(tmp)/(pid+".pdf");pdf.write_bytes(data)
+                  out=Path(tmp)/pid
+                  cutoff=(date.fromisoformat(day)-timedelta(days=1)).isoformat()
+                  export(pdf,out,cutoff,selected)
+                  score=calculate(normalize(out/"manifest.json"))
+                  prepared.append((day,pool,track,selected,parse(pdf),score))
+              print("SCORES_PREPARED",sum(len(p[-1]["rows"]) for p in prepared))
+              client=Client()
+              for day,pool,track,selected,card,score in prepared:
+                  g=game(client,day,pool)
+                  print("LABEL_PATTERNS",day,json.dumps(diagnostics(card,g,selected,day,track),sort_keys=True))
+          PY
