@@ -29,6 +29,8 @@ jobs:
           from pathlib import Path
           from parse_program import parse
           from program_batch import audit
+          from speed_audit import audit as pair_speed
+          from speed_pool import audit as pooled_speed
           root = Path(sys.argv[1])
           cases = [
               ("616769", "920da5cc4fdd6e00bb55a13c3563750c05cf96890761fc7f23be80331f2cdc7d", "2026-11-04", "2026-11-03", list(range(1,9)), 84),
@@ -59,4 +61,10 @@ jobs:
               print("EVENT_AGGREGATE", json.dumps(dict(id=e["event_id"], races=a["races"],
                   entrants=a["active_entrants"], history_rows=a["history_rows"],
                   mean_coverage_pct=a["mean_coverage_pct"], observed_by_feature=a["observed_by_feature"])))
+          for e in events:
+              d = parse(root / e["file"])
+              p = pair_speed(d, e["as_of"], e["races"])
+              s = pooled_speed(d, e["as_of"], e["races"])
+              print("SPEED_AGGREGATE", json.dumps(dict(id=e["id"],
+                  pair_scored=p["scored"], pooled={k:v for k,v in s.items() if k != "entries"})))
           PY
