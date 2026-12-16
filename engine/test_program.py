@@ -32,6 +32,7 @@ class Tests(unittest.TestCase):
     def test_discipline(self):
         self.assertEqual(parse_page(FakePage(fixture()+[(2,66,'Monté')]))['discipline'],'monte')
         self.assertEqual(parse_page(FakePage(fixture()+[(63,6,'Monté Kvallopp')]))['discipline'],'qualifier')
+        self.assertEqual(parse_page(FakePage(fixture()+[(63,6,'Premielopp')]))['discipline'],'qualifier')
         self.assertEqual(parse_page(FakePage(fixture()))['discipline'],'sulky')
     def test_unknown(self):
         h=parse_page(FakePage(fixture()))['entrants'][0]['history'][0];h['raw_time']='uag';h['raw_first_prize']='-';v=convert_history(h,date(2026,12,16),'synthetic');self.assertEqual(v['km_seconds'],'');self.assertEqual(v['gallop'],'true');self.assertEqual(v['first_prize_sek'],'')
