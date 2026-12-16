@@ -25,6 +25,7 @@ jobs:
           from engine import calculate
           from atg_collect import Client,game
           from pdf_atg_backtest import compare
+          from rank_audit import variants,aggregate
           cases=[
              ("2026-11-04","V86","Jägersro",[5,6,7,8],"616769","920da5cc4fdd6e00bb55a13c3563750c05cf96890761fc7f23be80331f2cdc7d"),
              ("2026-11-14","V85","Eskilstuna",list(range(5,13)),"616788","00c782a53ffff00d34b84c4c9dc1926aaf83d19c21d6b95d7da8ec1236a43f50"),
@@ -42,14 +43,14 @@ jobs:
                   cutoff=(date.fromisoformat(day)-timedelta(days=1)).isoformat()
                   export(pdf,out,cutoff,selected)
                   score=calculate(normalize(out/"manifest.json"))
-                  prepared.append((day,pool,track,selected,parse(pdf),score))
-              print("SCORES_PREPARED",sum(len(p[-1]["rows"]) for p in prepared))
+                  prepared.append((day,pool,track,selected,parse(pdf),score,variants(score)))
+              print("SCORES_PREPARED",sum(len(p[-2]["rows"]) for p in prepared))
               client=Client()
               reports=[]
-              for day,pool,track,selected,card,score in prepared:
+              for day,pool,track,selected,card,score,alternatives in prepared:
                   g=game(client,day,pool)
-                  r=compare(card,score,g,selected,day,track)
-                  print("BACKTEST",day,json.dumps(r,sort_keys=True))
+                  r=compare(card,score,g,selected,day,track,alternatives)
+                  print("BACKTEST",day,json.dumps({k:v for k,v in r.items() if k!="rank_diagnostics"},sort_keys=True))
                   reports.append(r)
               if not all(r["status"]=="retrospective_only" for r in reports):
                   raise ValueError("unresolved field labels")
@@ -59,4 +60,5 @@ jobs:
                   mean_winner_percentile=sum(r["mean_winner_percentile"]*r["races"] for r in reports)/17,
                   top1_credit=sum(r["top1_credit"] for r in reports),
                   eligible_for_calibration=False)))
+              print("RANK_DIAGNOSTICS",json.dumps(aggregate(reports),sort_keys=True))
           PY

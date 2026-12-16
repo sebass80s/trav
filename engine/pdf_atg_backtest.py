@@ -28,7 +28,7 @@ def match_label(pdf,horse):
             return "country_confirmed"
     return "unmatched"
 
-def compare(program, scored, game, selected, day, track):
+def compare(program, scored, game, selected, day, track, alternatives=None):
     selected=list(selected)
     actual=normalize(game,selected,day,track)
     results={r["race"]:r for r in actual["races"]}
@@ -71,7 +71,15 @@ def compare(program, scored, game, selected, day, track):
         return dict(status="label_mismatch",mismatches=mismatches,label_counts=dict(label_counts),eligible_for_calibration=False)
     m=metrics(active,winners)
     if m["races_evaluable"]!=len(selected): raise ValueError("unevaluable race")
-    return dict(status="retrospective_only",races=m["races_evaluable"],
+    report=dict(status="retrospective_only",races=m["races_evaluable"],
         label_counts=dict(label_counts),actual_starts=len(active),mean_winner_percentile=m["mean_winner_percentile"],
         top1_credit=m["sum_top1_credit"],mean_coverage=mean(r["coverage_pct"] for r in score_rows),
         eligible_for_calibration=False,market_timestamp_verified=False)
+    if alternatives is not None:
+        report["rank_diagnostics"]={}
+        for name,values in alternatives.items():
+            if set(values)!=expected: raise ValueError("variant field mismatch")
+            v=metrics({k:values[k] for k in active},winners)
+            if v["races_evaluable"]!=len(selected): raise ValueError("variant race mismatch")
+            report["rank_diagnostics"][name]=dict(mean_winner_percentile=v["mean_winner_percentile"],top1_credit=v["sum_top1_credit"])
+    return report
