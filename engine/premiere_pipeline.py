@@ -112,7 +112,7 @@ def prepare(doc, root, now=None):
         require(timestamp(doc["market_captured_at"])<=capture and received<=timestamp(doc["market_captured_at"]),
                 "invalid market capture time")
     rank=dict(kind="experimental_rank_input",pool=pool,budget_sek=doc["budget_sek"],
-        row_price_sek=doc["row_price_sek"],captured_at=doc["captured_at"],first_start_at=doc["first_start_at"],
+        row_price_sek=doc["row_price_sek"],participants=doc.get("participants",1),captured_at=doc["captured_at"],first_start_at=doc["first_start_at"],
         field_source=doc["field_source"],price_source=doc["price_source"],model_version=scored["version"],
         score_source="normalized input SHA256 "+sha(encode(model_input)),active_field_confirmed=True,legs=rank_legs)
     system=construct(rank)

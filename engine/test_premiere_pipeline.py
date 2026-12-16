@@ -56,3 +56,12 @@ class Tests(unittest.TestCase):
     def test_market_invalid(self):
         self.doc["legs"][0]["entries"][0]["market_bp"]=100
         with self.assertRaisesRegex(ValueError,"market shares"):self.run_prepare()
+
+    def test_shared_budget(self):
+        self.doc.update(pool="V75",row_price_sek="0.60",budget_sek="200.00",
+                        participants=2,legs=self.doc["legs"][:7])
+        r=self.run_prepare()
+        self.assertEqual(r["rank_input"]["participants"],2)
+        self.assertEqual(r["system"]["participants"],2)
+        self.assertLessEqual(r["system"]["cost_ore"],20000)
+        self.assertLessEqual(max(r["system"]["contributions_ore"]),10000)

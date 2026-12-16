@@ -41,3 +41,21 @@ class Tests(unittest.TestCase):
     def test_duplicate_leg(self):
         d=fixture();d["legs"][1]["race_id"]=d["legs"][0]["race_id"]
         with self.assertRaises(ValueError):construct(d)
+
+    def test_two_participants(self):
+        d=fixture();d.update(participants=2,budget_sek="200.00",row_price_sek="0.60",
+                             pool="V75",legs=d["legs"][:7])
+        r=construct(d)
+        self.assertEqual(r["participants"],2)
+        self.assertLessEqual(r["rows"],333)
+        self.assertEqual(sum(r["contributions_ore"]),r["cost_ore"])
+        self.assertEqual(r["contributions_ore"][0],r["contributions_ore"][1])
+        self.assertLessEqual(max(r["contributions_ore"]),10000)
+    def test_group_budget_limits(self):
+        for participants,budget in [(1,"200.00"),(2,"200.01"),(3,"100.00"),(True,"100.00")]:
+            d=fixture();d.update(participants=participants,budget_sek=budget)
+            with self.assertRaises(ValueError):construct(d)
+    def test_odd_ore_split(self):
+        d=fixture();d.update(participants=2,budget_sek="0.51",row_price_sek="0.51")
+        r=construct(d)
+        self.assertEqual(r["contributions_ore"],[26,25])
