@@ -145,7 +145,7 @@ def audit_against_program(results, program, selected):
         for e in r["entries"]:
             h=horses[e["number"]]
             label=norm(e["horse_label"])
-            expected=norm(h["name"])
+            expected=norm(h["name"]).removesuffix("*").rstrip()
             if label!=expected and not (e["scratched"] and label.startswith(expected+" (")):
                 mismatches+=1
             if not e["scratched"]:

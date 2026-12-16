@@ -39,11 +39,9 @@ jobs:
               n=r["number"]
               if n not in expected: continue
               assert r["date"]=="2026-12-01" and r["discipline"]=="sulky"
-              rows=sorted([h["number"]," ".join(h["name"].casefold().split())] for h in r["entrants"])
+              rows=sorted([h["number"]," ".join(h["name"].casefold().split()).removesuffix("*").rstrip()] for h in r["entrants"])
               digest=hashlib.sha256(json.dumps(rows,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
               ok=digest==expected[n]
-              if not ok:
-                  print("MISMATCH_DIAGNOSTIC",n,[(h["number"],hashlib.sha256(" ".join(h["name"].casefold().split()).encode()).hexdigest()) for h in r["entrants"]])
               print("FIELD_MATCH",n,len(rows),ok)
               matches+=ok
               seen.add(n)

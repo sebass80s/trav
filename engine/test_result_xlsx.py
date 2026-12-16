@@ -43,6 +43,10 @@ class Tests(unittest.TestCase):
         self.assertTrue(a["all_labels_match"])
         self.assertFalse(a["identity_verified"])
         self.assertEqual(a["races"][0]["scratches"],1)
+        p["races"][0]["entrants"][0]["name"]="TEST*"
+        self.assertTrue(audit_against_program(d,p,[1])["all_labels_match"])
+        p["races"][0]["entrants"][0]["name"]="TE*ST"
+        self.assertFalse(audit_against_program(d,p,[1])["all_labels_match"])
         p["races"][0]["entrants"].pop()
         with self.assertRaises(ValueError):audit_against_program(d,p,[1])
 
