@@ -102,3 +102,21 @@ SELECT COUNT(*) FROM races;
 Kör `cd engine && python3 -m unittest discover -v`. Före ändringarna passerade 121 tester. Med 16 nya tester passerade 137 lokalt med Python 3.12 och PyMuPDF 1.26.7. Testerna använder genererade PDF-sidor, lokala resultatfixturer och tillfälliga testnycklar. De provar bland annat fel bana, kollisioner, saknade tillståndsreferenser, skadade filer och kontrollpunkter, tidszonsgräns, signaturfel, avbrott och en fullständig omkörning av 500 lopp. Inga verkliga program eller resultat ingår i testerna. Kommandoradens uppslagning, import och återstart provades även separat.
 
 [GitHub Actions 49860478645](https://github.com/sebass80s/trav/actions/runs/49860478645/job/153643609967) på kodcommit `9613a30` bekräftade 137 godkända tester på 7,377 sekunder, inklusive `test_500_synthetic_races`. Arbetsbranchens testjobb installerar PDF-beroendet och kör enhetstester. Inga insamlingsjobb är aktiverade för grenen.
+
+## GitHub som databasarkiv
+
+I arbetsbranchen finns [SQLite-schemat](../engine/historical_schema.sql) och [verktyget för GitHub Releases](../engine/github_database.py). SQLite körs lokalt. En slutförd import kan lagras versionsvis i det privata repot `sebass80s/trav` som filen `trav.sqlite` i en egen förhandsversion. Git-historiken innehåller bara kod och schema. Verktyget lägger inte upp originalprogram, ATG-filer, nycklar eller manifest. Databasen innehåller däremot bearbetade källuppgifter och ska hållas privat.
+
+Kör från repo-roten med Python 3.12, projektets PDF-beroende och inloggad GitHub CLI. `check` kontrollerar repots identitet och privata synlighet. `save` kräver rätt att skapa en release. Förvara den returnerade taggen separat för återställning.
+
+```sh
+python3 engine/github_database.py check
+python3 engine/github_database.py save "$D/import.sqlite"
+python3 engine/github_database.py restore "trav-db-<SHA256>" "$D/aterstalld.sqlite"
+```
+
+- `save` tar en konsekvent SQLite-kopia med färdigskrivna transaktioner, kontrollerar schema, integritet, importstatus, innehållets kontrollsummor och loppindex. Den kontrollerar privat synlighet igen omedelbart före uppladdningen. Filen får taggen `trav-db-<SHA256>` beräknad på kopian. Efter uppladdning hämtas filen igen och verifieras. Befintliga releaser skrivs aldrig över. Kontrollera GitHub Releases vid avbruten överföring eftersom ett utkast eller en uppladdning kan ha sparats.
+- `restore` kräver hela taggen, kontrollerar filens hash och databasens struktur och skapar en ny fil utanför Git. För att köra om själva importen behövs även de privata källfilerna och manifestet.
+- Ingen synkronisering körs automatiskt. Säkerhetskopian är inte separat krypterad. Alla som har tillgång till releasen kan läsa datan. Håll repot privat så länge det innehåller sådana filer. Kontroll av synlighet och uppladdning är separata anrop. Ändra inte synlighet under överföringen.
+
+Vid införandet var repot offentligt. En läsande kontroll mot GitHub stoppade verktyget. Sju nya tester använder en lokal ersättning för GitHub CLI och riktiga SQLite-filer med syntetiska data. Ingen skarp release skapades. Se GitHubs dokumentation för [skapande](https://cli.github.com/manual/gh_release_create) och [hämtning](https://cli.github.com/manual/gh_release_download) av releaser.

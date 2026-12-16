@@ -15,18 +15,7 @@ from program_index import key, read_checked, read_index
 
 VERSION = 2
 TARGET = 500
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS batch (
-    id INTEGER PRIMARY KEY CHECK(id=1), fingerprint TEXT NOT NULL, state TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS programs (
-    id TEXT PRIMARY KEY, payload BLOB NOT NULL, sha256 TEXT NOT NULL, imported_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS results (
-    id TEXT PRIMARY KEY REFERENCES programs(id), payload BLOB NOT NULL, sha256 TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS races (
-    source_race_id TEXT PRIMARY KEY, id TEXT NOT NULL REFERENCES results(id));
-CREATE TABLE IF NOT EXISTS failures (
-    id TEXT PRIMARY KEY, stage TEXT NOT NULL, error TEXT NOT NULL);
-"""
+SCHEMA = Path(__file__).with_name("historical_schema.sql").read_text(encoding="utf-8")
 
 
 def plan(events):
@@ -168,12 +157,17 @@ def process(db, root, jobs, index, trust):
     return report
 
 
-def run(manifest, database, authority=None):
-    manifest = Path(manifest).resolve()
-    root = manifest.parent
+def private_path(database):
     database = Path(database).resolve()
     require(database.suffix == ".sqlite" and not any((p / ".git").exists()
             for p in database.parents), "choose a private .sqlite file outside git")
+    return database
+
+
+def run(manifest, database, authority=None):
+    manifest = Path(manifest).resolve()
+    root = manifest.parent
+    database = private_path(database)
     data = decode(manifest.read_bytes())
     jobs = plan(data["events"])
     spec = data["index"]
