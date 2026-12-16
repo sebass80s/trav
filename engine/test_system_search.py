@@ -10,9 +10,9 @@ class Tests(unittest.TestCase):
         d=fixture();r=optimize(d)
         best=max(math.prod(sum(sorted((h['p'] for h in leg['entries']),reverse=True)[:k]) for leg,k in zip(d['races'],ks)) for ks in itertools.product(range(1,4),repeat=3) if math.prod(ks)<=4)
         self.assertAlmostEqual(r['illustrative_joint_probability'],best);self.assertLessEqual(r['cost_ore'],200);self.assertFalse(r['validated_for_play'])
-    def test_cap(self):
-        d=fixture();d['budget_sek']='100.01'
-        with self.assertRaises(ValueError):optimize(d)
+    def test_configurable_budget(self):
+        d=fixture();d['budget_sek']='101.00'
+        r=optimize(d);self.assertEqual(r['budget_ore'],10100);self.assertLessEqual(r['cost_ore'],10100)
     def test_live_blocked(self):
         d=fixture();d['kind']='historical'
         with self.assertRaises(ValueError):optimize(d)

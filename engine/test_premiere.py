@@ -19,7 +19,7 @@ class Tests(unittest.TestCase):
         self.assertIsNone(r["win_probability"])
         self.assertFalse(r["validated_for_play"])
     def test_invalid_budget(self):
-        d=fixture();d["budget_sek"]="100.01"
+        d=fixture();d["budget_sek"]="0.00"
         with self.assertRaises(ValueError):construct(d)
     def test_late_capture(self):
         d=fixture();d["captured_at"]=d["first_start_at"]
@@ -51,9 +51,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(sum(r["contributions_ore"]),r["cost_ore"])
         self.assertEqual(r["contributions_ore"][0],r["contributions_ore"][1])
         self.assertLessEqual(max(r["contributions_ore"]),10000)
-    def test_group_budget_limits(self):
-        for participants,budget in [(1,"200.00"),(2,"200.01"),(3,"100.00"),(True,"100.00")]:
+    def test_configurable_budget_and_participants(self):
+        for participants,budget in [(1,"137.00"),(2,"201.00"),(3,"90.00")]:
             d=fixture();d.update(participants=participants,budget_sek=budget)
+            r=construct(d)
+            self.assertEqual(r["participants"],participants)
+            self.assertEqual(r["budget_ore"],round(float(budget)*100))
+            self.assertLessEqual(r["cost_ore"],r["budget_ore"])
+            self.assertEqual(sum(r["contributions_ore"]),r["cost_ore"])
+        for participants in (0,-1,True,1.5):
+            d=fixture();d["participants"]=participants
             with self.assertRaises(ValueError):construct(d)
     def test_odd_ore_split(self):
         d=fixture();d.update(participants=2,budget_sek="0.51",row_price_sek="0.51")

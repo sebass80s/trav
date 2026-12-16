@@ -19,3 +19,7 @@ Integration run 49873281336 passed 175 tests, including a bridge test with mocke
 ## Shared premiere budget
 
 User has explicitly specified two participants, each capped at SEK 100, for the premiere. The experimental constructor and private pipeline accept participants=2 and budget_sek=200.00; omitted participants remains solo with SEK 100 cap. Equal cost shares are reported in integer ore (one ore difference at most if necessary). No stakes, transfers, or payout-sharing agreements are executed. At the previously documented V75 price of SEK 0.60 the mathematical cap is 333 rows / SEK 199.80 total, SEK 99.90 each; actual Cartesian row count may be lower. Price and active field still need current verification. Baseline model unchanged. Previous CI 49873802965 passed 177 tests; new group tests pending.
+
+## Configurable budget (supersedes fixed caps above)
+
+The user explicitly requested that SEK 100 not be hard-coded. Both experimental and synthetic constructors now use the explicitly supplied positive budget_sek as the exact total spending ceiling. No fixed monetary cap or fixed group size; participants defaults to one and must be a positive integer no greater than the budget in ore to bound allocation of the contribution list. The current Halmstad experiment remains SEK 200 total, two equal participants, at the user's request; a new budget must be explicitly supplied for any different experiment. No automatic stake increases, wagers or weight changes. New tests pending.

@@ -19,7 +19,6 @@ def cents(x):
 def optimize(doc):
     require(doc.get('kind')=='synthetic','research sandbox requires synthetic input')
     budget=cents(doc['budget_sek']);price=cents(doc['row_price_sek'])
-    require(budget<=10000,'budget exceeds SEK 100 cap')
     limit=budget//price;require(limit>=1,'cannot afford one row')
     races=doc['races'];require(isinstance(races,list) and bool(races),'empty races')
     dp={1:(0.,())};seen=set()

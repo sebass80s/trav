@@ -27,8 +27,8 @@ def construct(doc):
     require(pool in LEGS and len(doc["legs"])==LEGS[pool],"wrong leg count")
     budget,price=cents(doc["budget_sek"]),cents(doc["row_price_sek"])
     participants=doc.get("participants",1)
-    require(type(participants) is int and participants in (1,2),"one or two participants required")
-    require(budget<=10000*participants and price<=budget,"budget or price invalid")
+    require(type(participants) is int and 1<=participants<=budget,"invalid participant count")
+    require(price<=budget,"cannot afford one row")
     captured,first_start=timestamp(doc["captured_at"]),timestamp(doc["first_start_at"])
     require(captured<first_start,"capture must precede first start")
     require(all(isinstance(doc.get(k),str) and doc[k].strip() for k in
@@ -82,8 +82,8 @@ def construct(doc):
     cost=rows*price
     share,remainder=divmod(cost,participants)
     contributions=[share+int(i<remainder) for i in range(participants)]
-    require(max(contributions)<=10000,"individual cap exceeded")
-    return dict(participants=participants,individual_cap_ore=10000,
+    require(sum(contributions)==cost and cost<=budget,"budget accounting mismatch")
+    return dict(participants=participants,
         contributions_ore=contributions,kind="experimental_rank_system",pool=pool,model_version=doc["model_version"],
         captured_at=doc["captured_at"],first_start_at=doc["first_start_at"],rows=rows,
         cost_ore=rows*price,budget_ore=budget,row_price_ore=price,selection=selection,

@@ -55,3 +55,7 @@ Data access research: https://travmaskinen.se/api-access offers historical datab
 
 ## Historical import
 See the [technical handover](../research/HISTORICAL_PIPELINE.md) for private calendar/PDF indexing, restartable SQLite imports, independently signed capture receipts, separate ATG results and the 500-race synthetic regression.
+
+## Budget configuration update
+
+The fixed SEK 100 limit in older system_search documentation is superseded: both offline constructors enforce the explicit budget_sek input rather than a hard-coded monetary ceiling. The experimental constructor additionally splits costs across the declared participants. The synthetic-only restriction remains in system_search.py; the experimental constructor remains unvalidated. No automated betting.
