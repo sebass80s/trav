@@ -1,0 +1,9 @@
+# First experimental weekend system
+
+The current 0.2c model is uncalibrated. Run 49863288541 completed the fixed rank diagnostics: baseline mean winner percentile 0.49959664518488045, form-only 0.5351238630650395, without gait reliability 0.5383964075140545; 17 reused retrospective races, no selection or weight change. Run 49863288283 passed 126 tests.
+
+For the first prospective experiment, keep the baseline frozen. The offline premiere.py module accepts a declared and checked current active field, ordered game legs, pre-start capture timestamp with timezone, row price and provenance, and scores/coverage from the frozen model. Input kind experimental_rank_input; pool V64/V75/V85/V86; decimal-string budget_sek and row_price_sek; captured_at and first_start_at ISO offsets; field_source, price_source, score_source, model_version; active_field_confirmed=true; legs [{leg,race_id,entries:[{number,score,coverage}]}]. These declarations must be verified by the operator.
+
+The exact Cartesian search maximizes a fixed ordinal rank utility under the SEK 100 cap. Equal scores share average ordinal points; start number breaks boundary ties, flagged in output. The objective is not a probability, payout or expected value. No market blend, no calibrated probability or wager execution. Source prices and active fields must be checked again before submission. Synthetic tests only until actual current inputs are supplied. Do not use any unverified current game or price. Do not publish raw data. No additional automated third-party acquisition in this step.
+
+Remaining: establish current official race mapping, current confirmed field, price and time provenance, freeze PDF-derived scores, compare with separately captured market data, and record later outcomes. No claimed edge. Historical PDF acquisition by Codex remains separate.
