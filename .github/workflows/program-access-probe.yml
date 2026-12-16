@@ -1,0 +1,22 @@
+name: Single program access probe
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths:
+      - '.github/workflows/program-access-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fetch previously supplied public PDF once
+        shell: bash
+        run: |
+          set -euo pipefail
+          f="$(mktemp)"
+          trap 'rm -f "$f"' EXIT
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 25 --max-filesize 5000000 --proto '=https' --output "$f" 'https://cdn.travsport.se/startlists/trot/sport/616788.pdf'
+          python3 -c 'import sys,hashlib; b=open(sys.argv[1],"rb").read(); assert b.startswith(b"%PDF-"),"not a PDF"; print("PDF bytes:",len(b)); print("SHA256:",hashlib.sha256(b).hexdigest()); print("Matches user supplied file:",hashlib.sha256(b).hexdigest()=="00c782a53ffff00d34b84c4c9dc1926aaf83d19c21d6b95d7da8ec1236a43f50")' "$f"
