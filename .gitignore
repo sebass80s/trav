@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.pdf
+*.sqlite*
+*.private/
+*.retrieval.json
+*.xlsx
