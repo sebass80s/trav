@@ -1,0 +1,60 @@
+name: Halmstad frozen spike explanation
+on:
+  push:
+    branches: [miljontrav-v0.2]
+    paths: ['.github/workflows/halmstad-spike-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install -r engine/requirements-pdf.txt
+      - name: Check one known program, no current market or wagers
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import hashlib,json,tempfile,urllib.request
+          from pathlib import Path
+          from collections import Counter
+          from program_index import checked_card
+          from program_adapter import export
+          from ingest import normalize
+          from engine import calculate, WEIGHTS
+          from rank_audit import variants
+          from premiere import construct
+          from datetime import datetime, timezone
+          expected="b63078465a6ac6804343001365aafe5c59bd904b669ba121942de59c28645103"
+          with tempfile.TemporaryDirectory() as tmp:
+              path=Path(tmp)/"616862.pdf"
+              with urllib.request.urlopen("https://cdn.travsport.se/startlists/trot/sport/616862.pdf",timeout=20) as res:
+                  raw=res.read(5_000_001)
+              assert len(raw)<=5_000_000 and hashlib.sha256(raw).hexdigest()==expected
+              path.write_bytes(raw)
+              card=checked_card(path,expected)
+              races=[r for r in card["races"] if 5<=r["number"]<=11]
+              assert [r["number"] for r in races]==list(range(5,12))
+              assert all((r["date"],r["track"],r["discipline"])==("2026-12-19","Halmstad","sulky") for r in races)
+              out=Path(tmp)/"normalized"
+              export(path,out,"2026-12-16",list(range(5,12)))
+              model=normalize(out/"manifest.json")
+              score=calculate(model)
+              rows=score["rows"]
+              assert len(rows)==sum(len(r["entrants"]) for r in races)==92
+              assert len(variants(score))==18
+              availability={k:sum(r["features"][k] is not None for r in rows) for k in WEIGHTS}
+              fields=[]
+              for r in races:
+                  rs=[s for s in rows if s["race_id"]==f'Halmstad:2026-12-19:{r["number"]}']
+                  assert len(rs)==len(r["entrants"])
+                  assert any(s["coverage_pct"]>0 for s in rs)
+                  fields.append(dict(race=r["number"],printed=len(rs),mean_coverage=round(sum(s["coverage_pct"] for s in rs)/len(rs),2),
+                      zero_coverage=sum(s["coverage_pct"]==0 for s in rs),header_count_warning=bool(r["warnings"])))
+              print("HALMSTAD_READINESS",json.dumps(dict(status="pdf_only_preflight",model=score["version"],cutoff=score["as_of"],
+                  races=len(races),printed=len(rows),coverage=score["mean_coverage_pct"],availability=availability,fields=fields,
+                  active_field_verified=False,market_verified=False,system_generated=False),sort_keys=True))
+              rs=[s for s in rows if s["race_id"]=="Halmstad:2026-12-19:7"]
+              print("SPIKE_AUDIT",json.dumps(sorted(rs,key=lambda s:-s["partial_score"]),sort_keys=True))
+          PY
