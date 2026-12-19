@@ -1,6 +1,9 @@
 # Miljontrav reusable engine v0.2c (research)
 2026-12-16. Generic normalized JSON input, standard-library Python. Halmstad-specific scripts under research/ remain frozen. No live collector or odds inputs in this engine. No calibrated probabilities.
 
+## Governing principles
+See [Camaro doctrine v1.0](../research/CAMARO_DOCTRINE.md). Market-independent ranking and selection are mandatory; current ordinal scores are not calibrated probabilities.
+
 ## Running
 - python engine/test_engine.py
 - python engine/engine.py input.json > output.json
