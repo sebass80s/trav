@@ -62,3 +62,9 @@ See the [technical handover](../research/HISTORICAL_PIPELINE.md) for private cal
 ## Budget configuration update
 
 The fixed SEK 100 limit in older system_search documentation is superseded: both offline constructors enforce the explicit budget_sek input rather than a hard-coded monetary ceiling. The experimental constructor additionally splits costs across the declared participants. The synthetic-only restriction remains in system_search.py; the experimental constructor remains unvalidated. No automated betting.
+
+### Compare weight variants offline
+
+See the [weight backtest guide](../research/WEIGHT_BACKTEST.md) to compare a JSON
+configuration against the baseline on the same completed private SQLite import,
+without changing live weights or using market data.

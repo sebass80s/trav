@@ -1,0 +1,8 @@
+{
+  "split_date": "2026-12-10",
+  "variants": {
+    "form_plus_5": {"form":30,"speed":20,"opposition":15,"driver":10,"start":10,"distance":5,"gait_reliability":5,"stable":5},
+    "opposition_plus_5": {"form":20,"speed":20,"opposition":25,"driver":10,"start":10,"distance":5,"gait_reliability":5,"stable":5},
+    "gait_plus_5": {"form":20,"speed":20,"opposition":20,"driver":10,"start":10,"distance":5,"gait_reliability":10,"stable":5}
+  }
+}
