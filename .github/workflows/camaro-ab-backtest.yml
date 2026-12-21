@@ -1,0 +1,17 @@
+name: Camaro A-B retrospective paper replay
+on:
+  push:
+    branches: [shearer/camaro-ab-backtest]
+    paths: ['.github/workflows/camaro-ab-backtest.yml','engine/camaro_ab_replay.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install -r engine/requirements-pdf.txt
+      - run: python -m unittest discover -s engine -p test_spik_replay.py -v
+      - run: python engine/camaro_ab_replay.py
