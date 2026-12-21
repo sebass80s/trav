@@ -37,7 +37,7 @@ class Tests(unittest.TestCase):
         self.assertGreater(score_only["diagnostics"][0]["doubling_utility_multiplier"],
                            score_only["diagnostics"][1]["doubling_utility_multiplier"])
 
-    def test_guard_does_not_increase_budget(self):
+    def test_fallback_does_not_increase_budget(self):
         doc = fixture()
         doc["legs"][0]["entries"][1]["score"] = 79
         doc["legs"][1]["entries"][0]["coverage"] = 50
@@ -45,15 +45,48 @@ class Tests(unittest.TestCase):
         self.assertEqual(report["diagnostics"][0]["single_blockers"], ["lead_too_small"])
         self.assertEqual(report["diagnostics"][1]["single_blockers"], ["coverage_too_low"])
         self.assertEqual(report["minimum_guarded_rows"], 4)
-        self.assertEqual(report["status"], "no_system_within_budget_under_rule")
-        self.assertIsNone(report["experiment"])
+        self.assertEqual(report["status"], "research_with_forced_single")
+        self.assertEqual(report["experiment"]["forced_singles"], 1)
+        self.assertGreaterEqual(report["experiment"]["singles"], 1)
+        self.assertLessEqual(report["experiment"]["cost_ore"], 200)
+        forced = [s for s in report["experiment"]["selection"] if s["single_rule"] == "forced"]
+        self.assertEqual(len(forced), 1)
+        self.assertTrue(forced[0]["single_blockers"])
 
-    def test_tied_top_never_single(self):
+    def test_tied_top_is_guarded_when_budget_allows(self):
         doc = fixture()
         doc["legs"][0]["entries"][1]["score"] = 80
         result = compare(doc, min_gap=0, min_coverage=0)
         self.assertEqual(result["diagnostics"][0]["single_blockers"], ["tied_top"])
         self.assertEqual(result["experiment"]["selection"][0]["numbers"], [1, 2])
+
+    def test_requires_single_when_covering_every_leg_is_affordable(self):
+        doc = fixture(row_limit=64)
+        result = compare(doc)
+        self.assertEqual(result["experiment"]["singles"], 1)
+        self.assertEqual(result["experiment"]["rows"], 32)
+        self.assertEqual(result["experiment"]["forced_singles"], 0)
+
+    def test_all_weak_prefers_untied_and_forces_only_one(self):
+        doc = fixture(row_limit=64)
+        for leg in doc["legs"]:
+            leg["entries"][0]["coverage"] = 50
+        doc["legs"][0]["entries"][1]["score"] = 80
+        result = compare(doc)
+        self.assertIsNone(result["minimum_guarded_rows"])
+        self.assertEqual(result["experiment"]["singles"], 1)
+        self.assertEqual(result["experiment"]["forced_singles"], 1)
+        self.assertEqual(result["experiment"]["selection"][0]["numbers"], [1, 2])
+
+    def test_one_row_budget_can_force_more_than_one(self):
+        doc = fixture(row_limit=2)
+        doc["budget_sek"], doc["participants"] = "1.00", 1
+        for leg in doc["legs"]:
+            leg["entries"][1]["score"] = 80
+        result = compare(doc)
+        self.assertEqual(result["experiment"]["rows"], 1)
+        self.assertEqual(result["experiment"]["forced_singles"], 6)
+        self.assertTrue(all(s["boundary_tie"] for s in result["experiment"]["selection"]))
 
     def test_no_market_dependency_or_input_mutation(self):
         doc = fixture()
@@ -75,7 +108,7 @@ class Tests(unittest.TestCase):
         report = compare(doc)
         options = [leg_options(leg, 8, 2, 60, 12)[1] for leg in doc["legs"]]
         expected = max(sum(u for n, u in take) for take in itertools.product(*options)
-                       if math.prod(n for n, u in take) <= 12)
+                       if math.prod(n for n, u in take) <= 12 and any(n == 1 for n, u in take))
         actual = report["experiment"]
         selected = [len(entry["numbers"]) for entry in actual["selection"]]
         self.assertAlmostEqual(sum(dict(o)[n] for n, o in zip(selected, options)), expected)

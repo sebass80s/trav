@@ -36,8 +36,7 @@ def leg_options(leg, scale, min_gap, min_coverage, limit):
     weight = 0.0
     for i, w in enumerate(weights[:limit], 1):
         weight += w
-        if i > 1 or not flags:
-            choices.append((i, math.log(weight)))
+        choices.append((i, math.log(weight)))
     details = dict(leg=leg["leg"], race_id=leg["race_id"], top_score=first["score"],
                    second_score=second["score"], leader=first["number"],
                    second=second["number"], score_gap=lead, top_two_min_coverage=coverage,
@@ -52,35 +51,44 @@ def compare(doc, *, scale=DEFAULT_SCALE, min_gap=DEFAULT_GAP, min_coverage=DEFAU
     baseline = construct(doc)  # Reuse input validation; do not modify the live constructor.
     limit = baseline["budget_ore"] // baseline["row_price_ore"]
     legs = [leg_options(leg, scale, min_gap, min_coverage, limit) for leg in doc["legs"]]
-    minimum_rows = math.prod(1 if details["can_single"] else 2 for _, _, details in legs)
+    qualified = any(details["can_single"] for _, _, details in legs)
+    minimum_rows = math.prod(1 if details["can_single"] else 2 for _, _, details in legs) if qualified else None
     report = dict(kind="offline_spik_replay", settings=dict(scale=scale, min_gap=min_gap,
-                  min_coverage=min_coverage), strategy="score_utility_not_probability",
+                  min_coverage=min_coverage, min_singles=1), strategy="score_utility_not_probability",
                   baseline=baseline, row_limit=limit, minimum_guarded_rows=minimum_rows,
-                  minimum_guarded_cost_ore=minimum_rows * baseline["row_price_ore"],
+                  minimum_guarded_cost_ore=None if minimum_rows is None else minimum_rows * baseline["row_price_ore"],
                   diagnostics=[details for _, _, details in legs], market_used=False,
                   validated_for_play=False, win_probability=None, expected_return=None)
-    if minimum_rows > limit:
-        return dict(report, status="no_system_within_budget_under_rule", experiment=None)
 
-    # Keep the best additive log-utility for each reachable row count.
-    # Among equal totals, prefer fewer rows and then a reproducible count vector.
-    states = {1: (0.0, ())}
-    for _, choices, _ in legs:
+    # First minimize forced singles, then forced ties. Within that constraint,
+    # maximize log utility. Tracks whether the mandatory single is satisfied.
+    states = {(1, False): (0, 0, 0.0, ())}
+    for _, choices, details in legs:
         updated = {}
-        for rows, (utility, counts) in states.items():
+        for (rows, has_single), (forced, ties, utility, counts) in states.items():
             for n, increment in choices:
                 count = rows * n
                 if count <= limit:
-                    candidate = (utility + increment, counts + (n,))
-                    old = updated.get(count)
-                    if old is None or candidate[0] > old[0] + 1e-12 or (
-                        abs(candidate[0] - old[0]) <= 1e-12 and candidate[1] < old[1]
+                    forced_single = n == 1 and not details["can_single"]
+                    forced_tie = forced_single and "tied_top" in details["single_blockers"]
+                    candidate = (forced + forced_single, ties + forced_tie,
+                                 utility + increment, counts + (n,))
+                    key = (count, has_single or n == 1)
+                    old = updated.get(key)
+                    if old is None or candidate[:2] < old[:2] or (
+                        candidate[:2] == old[:2] and (
+                            candidate[2] > old[2] + 1e-12
+                            or abs(candidate[2] - old[2]) <= 1e-12 and candidate[3] < old[3]
+                        )
                     ):
-                        updated[count] = candidate
+                        updated[key] = candidate
         states = updated
-    best_utility = max(value for value, _ in states.values())
-    rows = min(count for count, (value, _) in states.items() if best_utility - value <= 1e-12)
-    _, counts = states[rows]
+    options = [(rows, value) for (rows, has_single), value in states.items() if has_single]
+    priority = min(v[:2] for _, v in options)
+    best_utility = max(v[2] for _, v in options if v[:2] == priority)
+    rows, (forced_count, _, _, counts) = min(
+        (rows, v) for rows, v in options if v[:2] == priority and best_utility - v[2] <= 1e-12
+    )
     cost = rows * baseline["row_price_ore"]
     participants = baseline["participants"]
     share, remainder = divmod(cost, participants)
@@ -88,8 +96,13 @@ def compare(doc, *, scale=DEFAULT_SCALE, min_gap=DEFAULT_GAP, min_coverage=DEFAU
     for n, (ranked, _, details) in zip(counts, legs, strict=True):
         selection.append(dict(leg=details["leg"], race_id=details["race_id"],
                               numbers=[e["number"] for e in ranked[:n]],
+                              single_rule=(("qualified" if details["can_single"] else "forced")
+                                           if n == 1 else None),
+                              single_blockers=details["single_blockers"] if n == 1 else [],
                               boundary_tie=n < len(ranked) and ranked[n-1]["score"] == ranked[n]["score"]))
-    return dict(report, status="research_only", experiment=dict(rows=rows, cost_ore=cost,
+    return dict(report, status="research_with_forced_single" if forced_count else "research_only",
+                experiment=dict(rows=rows, cost_ore=cost, forced_singles=forced_count,
+                singles=counts.count(1),
                 contributions_ore=[share + int(i < remainder) for i in range(participants)],
                 selection=selection))
 
