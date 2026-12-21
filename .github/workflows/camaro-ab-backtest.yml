@@ -1,4 +1,4 @@
-name: Camaro A-B retrospective paper replay
+name: Camaro A-B-C retrospective paper replay
 on:
   push:
     branches: [shearer/camaro-ab-backtest]
@@ -14,4 +14,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: python -m pip install -r engine/requirements-pdf.txt
       - run: python -m unittest discover -s engine -p test_spik_replay.py -v
+      - run: python -m unittest discover -s engine -p 'test_premiere.py' -v
+      - run: python -m unittest discover -s engine -p 'test_camaro_c.py' -v
       - run: python engine/camaro_ab_replay.py

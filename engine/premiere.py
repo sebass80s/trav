@@ -21,7 +21,8 @@ def timestamp(value):
     require(d.tzinfo is not None and d.utcoffset() is not None,"timezone required")
     return d
 
-def construct(doc):
+def construct(doc, *, require_single=False):
+    require(type(require_single) is bool,"invalid single constraint")
     require(doc.get("kind")=="experimental_rank_input","wrong input kind")
     pool=doc["pool"]
     require(pool in LEGS and len(doc["legs"])==LEGS[pool],"wrong leg count")
@@ -38,7 +39,7 @@ def construct(doc):
     require(not (hypothetical and doc.get("active_field_confirmed") is True),"conflicting field status")
     limit=budget//price
     seen=set()
-    dp={1:(Fraction(1),())}
+    dp={(1, False):(Fraction(1),())}
     rankings=[]
     for i,leg in enumerate(doc["legs"],1):
         rid=leg["race_id"]
@@ -64,16 +65,18 @@ def construct(doc):
         for k in range(1,min(n,limit)+1):
             options.append((k,sum(points[:k])/total,tuple(x["number"] for x in ranked[:k])))
         nd={}
-        for rows,(utility,selection) in dp.items():
+        for (rows,has_single),(utility,selection) in dp.items():
             for k,weight,nums0 in options:
                 count=rows*k
                 if count>limit: continue
                 value=utility*weight
-                if count not in nd or value>nd[count][0]:
-                    nd[count]=(value,selection+((rid,nums0),))
+                key=(count, has_single or (require_single and k==1))
+                if key not in nd or value>nd[key][0]:
+                    nd[key]=(value,selection+((rid,nums0),))
         dp=nd
         rankings.append(dict(race_id=rid,ranked=ranked))
-    rows,(_,selected)=max(dp.items(),key=lambda x:(x[1][0],-x[0]))
+    (rows,_),(_,selected)=max(((key,value) for key,value in dp.items() if not require_single or key[1]),
+                            key=lambda x:(x[1][0],-x[0][0]))
     selection=[]
     for i,((rid,nums),ranking) in enumerate(zip(selected,rankings),1):
         r=ranking["ranked"]
@@ -90,6 +93,7 @@ def construct(doc):
         captured_at=doc["captured_at"],first_start_at=doc["first_start_at"],rows=rows,
         cost_ore=rows*price,budget_ore=budget,row_price_ore=price,selection=selection,
         objective="fixed_ordinal_rank_utility_not_probability",
+        **({"min_singles":1} if require_single else {}),
         win_probability=None,expected_return=None,validated_for_play=False,
         provenance=dict(field=doc["field_source"],price=doc["price_source"],score=doc["score_source"]),
         active_field_independently_verified=False,hypothetical_field=hypothetical,
@@ -99,6 +103,7 @@ def construct(doc):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("input")
+    p.add_argument("--require-single",action="store_true",help="Camaro C: at least one single, same ordinal objective")
     a=p.parse_args()
     with open(a.input,encoding="utf-8") as f: doc=json.load(f)
-    print(json.dumps(construct(doc),indent=2,ensure_ascii=False,allow_nan=False))
+    print(json.dumps(construct(doc,require_single=a.require_single),indent=2,ensure_ascii=False,allow_nan=False))

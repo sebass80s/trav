@@ -10,10 +10,11 @@ from program_adapter import export
 from ingest import normalize
 from engine import calculate
 from spik_replay import compare
+from premiere import construct
 
 CASES=[
- ("2025-02-08","Solvalla","V75",5,"609666",None,"0.50",{1:[12],5:[10,11]}),
- ("2025-10-11","Solvalla","V75",7,"610248",None,"0.50",{1:[10]}),
+ ("2025-02-08","Solvalla","V75",5,"609666","9613fccc982fa4fc8d34668e2fc0384031d31ca47d7eabba552db07f36436979","0.50",{1:[12],5:[10,11]}),
+ ("2025-10-11","Solvalla","V75",7,"610248","f356a52662d3ce5295de3e45b32b3c98866c591de807269604476bf57af87a37","0.50",{1:[10]}),
  ("2026-11-14","Eskilstuna","V85",5,"616788","00c782a53ffff00d34b84c4c9dc1926aaf83d19c21d6b95d7da8ec1236a43f50","0.50",{1:[7],8:[8,10]}),
  ("2026-12-19","Halmstad","V75",5,"616862","b63078465a6ac6804343001365aafe5c59bd904b669ba121942de59c28645103","0.60",{1:[1],2:[14],4:[15],7:[11]})
 ]
@@ -57,7 +58,7 @@ def run(case,root):
             return dict(rows=x["rows"],cost_ore=x["cost_ore"],selection=[l["numbers"] for l in x["selection"]],
                         forced_singles=x.get("forced_singles"),single_blockers=[l.get("single_blockers",[]) for l in x["selection"]])
         print("AB_REPLAY",json.dumps(dict(day=day,track=track,pool=pool,mode=mode,sha256=digest,prior_hash=bool(expected),
-            mean_coverage=score["mean_coverage_pct"],a=brief(result["baseline"]),b=brief(result["experiment"])),sort_keys=True),flush=True)
+            mean_coverage=score["mean_coverage_pct"],a=brief(result["baseline"]),b=brief(result["experiment"]),c=brief(construct(doc,require_single=True))),sort_keys=True),flush=True)
 
 if __name__=="__main__":
     with tempfile.TemporaryDirectory() as tmp:
