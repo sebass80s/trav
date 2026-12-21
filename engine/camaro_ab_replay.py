@@ -1,4 +1,4 @@
-"""Retrospective system replay from four fixed, catalogued program files.
+"""Retrospective system replay from fixed, catalogued program files.
 No outcomes or market inputs. Final scratches are an explicitly retrospective
 field restriction, not necessarily known at the date-only score cutoff.
 """
@@ -16,7 +16,11 @@ CASES=[
  ("2025-02-08","Solvalla","V75",5,"609666","9613fccc982fa4fc8d34668e2fc0384031d31ca47d7eabba552db07f36436979","0.50",{1:[12],5:[10,11]}),
  ("2025-10-11","Solvalla","V75",7,"610248","f356a52662d3ce5295de3e45b32b3c98866c591de807269604476bf57af87a37","0.50",{1:[10]}),
  ("2026-11-14","Eskilstuna","V85",5,"616788","00c782a53ffff00d34b84c4c9dc1926aaf83d19c21d6b95d7da8ec1236a43f50","0.50",{1:[7],8:[8,10]}),
- ("2026-12-19","Halmstad","V75",5,"616862","b63078465a6ac6804343001365aafe5c59bd904b669ba121942de59c28645103","0.60",{1:[1],2:[14],4:[15],7:[11]})
+ ("2026-12-19","Halmstad","V75",5,"616862","b63078465a6ac6804343001365aafe5c59bd904b669ba121942de59c28645103","0.60",{1:[1],2:[14],4:[15],7:[11]}),
+ ("2026-11-21","Jägersro","V85",5,"616803",None,"0.50",{1:[12,11,3,1],4:[8,12],6:[10],8:[8]}),
+ ("2026-11-28","Solvalla","V75",5,"616818",None,"0.60",{4:[13,8],5:[3,2],6:[11,8],7:[12,3]}),
+ ("2026-12-05","Åby","V75",5,"616835",None,"0.60",{1:[10],3:[12],4:[6],5:[6,12],6:[9,7,10],7:[10]}),
+ ("2026-12-12","Östersund","V75",5,"616849",None,"0.60",{1:[12,6,1],4:[1],5:[12],6:[3]})
 ]
 
 def run(case,root):
