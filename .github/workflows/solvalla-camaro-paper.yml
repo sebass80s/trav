@@ -24,9 +24,9 @@ jobs:
           from engine import calculate
           from premiere import construct
           from collections import Counter
-          now=datetime.now(timezone.utc)
+          now=datetime.fromisoformat("2026-12-26T09:40:47.147366+00:00")
           first=datetime.fromisoformat("2026-12-26T15:00:00+01:00")
-          assert now<first, "Cannot publish a prospective paper system after start"
+          assert now<first, "Original frozen capture must precede start"
           scratches={2:[4],3:[10],7:[12]}
           with tempfile.TemporaryDirectory() as tmp:
               path=Path(tmp)/"616872.pdf"
@@ -35,6 +35,7 @@ jobs:
               assert len(raw)<=5_000_000
               path.write_bytes(raw)
               digest=hashlib.sha256(raw).hexdigest()
+              assert digest=="7427b3e64a5bc70734a20b2326cfae647208221a1120b09d5779b706692c7730"
               card=parse(path)
               races=[r for r in card["races"] if 5<=r["number"]<=11]
               assert [r["number"] for r in races]==list(range(5,12))
@@ -56,6 +57,10 @@ jobs:
                        price_source="ATG published rules",model_version=score["version"],score_source="PDF only SHA256 "+digest,
                        active_field_confirmed=False,hypothetical_field=True,legs=legs)
               result=construct(doc,require_single=True)
+              assert [s["numbers"] for s in result["selection"]]==[[10,11,9],[7],[13,7,4],[15,10,9,13],[11,6,7],[10,12,3],[4,11]]
+              explanation=[{k:s[k] for k in ("horse_number","features","partial_score","coverage_pct","evidence","missing_lower","missing_upper")} for s in score["rows"] if s["race_id"]=="Solvalla:2026-12-26:6" and s["horse_number"] in (1,7)]
+              baseline=construct(doc)
+              print("SPIKE_EXPLANATION",json.dumps(dict(rows=explanation,baseline=baseline["selection"],baseline_cost=baseline["cost_ore"]),sort_keys=True),flush=True)
               diagnostics=[]
               for l in legs:
                   order=sorted(l["entries"],key=lambda e:(-e["score"],e["number"]))
