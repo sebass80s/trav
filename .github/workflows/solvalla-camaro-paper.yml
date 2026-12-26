@@ -1,0 +1,64 @@
+name: Solvalla Camaro C paper system
+on:
+  push:
+    branches: [shearer/solvalla-2026-12-26]
+    paths: ['.github/workflows/solvalla-camaro-paper.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install -r engine/requirements-pdf.txt
+      - name: Evaluate one published program, no market or wagers
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import hashlib,json,tempfile,urllib.request
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from parse_program import parse
+          from program_adapter import export
+          from ingest import normalize
+          from engine import calculate
+          from premiere import construct
+          from collections import Counter
+          now=datetime.now(timezone.utc)
+          first=datetime.fromisoformat("2026-12-26T15:00:00+01:00")
+          assert now<first, "Cannot publish a prospective paper system after start"
+          scratches={2:[4],3:[10],7:[12]}
+          with tempfile.TemporaryDirectory() as tmp:
+              path=Path(tmp)/"616872.pdf"
+              with urllib.request.urlopen("https://cdn.travsport.se/startlists/trot/sport/616872.pdf",timeout=20) as res:
+                  raw=res.read(5_000_001)
+              assert len(raw)<=5_000_000
+              path.write_bytes(raw)
+              digest=hashlib.sha256(raw).hexdigest()
+              card=parse(path)
+              races=[r for r in card["races"] if 5<=r["number"]<=11]
+              assert [r["number"] for r in races]==list(range(5,12))
+              assert all((r["date"],r["track"],r["discipline"])==("2026-12-26","Solvalla","sulky") for r in races)
+              out=Path(tmp)/"normalized"
+              export(path,out,"2026-12-25",list(range(5,12)))
+              score=calculate(normalize(out/"manifest.json"))
+              legs=[]
+              for i,r in enumerate(races,1):
+                  rid=f'Solvalla:2026-12-26:{r["number"]}'
+                  rows=[s for s in score["rows"] if s["race_id"]==rid]
+                  assert {s["horse_number"] for s in rows}=={h["number"] for h in r["entrants"]}
+                  assert len(rows)==[12,12,15,15,12,12,12][i-1]
+                  assert set(scratches.get(i,[]))<={s["horse_number"] for s in rows}
+                  legs.append(dict(leg=i,race_id=rid,entries=[dict(number=s["horse_number"],score=s["partial_score"],coverage=s["coverage_pct"]) for s in rows if s["horse_number"] not in scratches.get(i,[])]))
+              doc=dict(kind="experimental_rank_input",pool="V75",budget_sek="400.00",participants=4,row_price_sek="0.60",
+                       captured_at=now.isoformat(),first_start_at=first.isoformat(),
+                       field_source="Published program; manually observed third-party scratch list dated 09:20; not independently live-confirmed",
+                       price_source="ATG published rules",model_version=score["version"],score_source="PDF only SHA256 "+digest,
+                       active_field_confirmed=False,hypothetical_field=True,legs=legs)
+              result=construct(doc,require_single=True)
+              diagnostics=[]
+              for l in legs:
+                  order=sorted(l["entries"],key=lambda e:(-e["score"],e["number"]))
+                  diagnostics.append(dict(leg=l["leg"],num_active=len(order),top=order[:2]))
+              print("CAMARO_C",json.dumps(dict(system=result,coverage=score["mean_coverage_pct"],diagnostics=diagnostics,sha256=digest,market_used=False,scratches=scratches),sort_keys=True),flush=True)
+          PY
