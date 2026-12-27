@@ -39,7 +39,7 @@ class SpeedTests(unittest.TestCase):
             self.assertEqual(audit(d)["scored"],0)
     def test_needs_distinct_reference_races(self):
         d=sample()
-        for r in d["observations"][:25]:r["race_id"]="same"
+        for r in d["observations"]:r["race_id"]="same-"+r["date"]
         self.assertEqual(audit(d)["scored"],0)
     def test_incomplete_targets(self):
         d=sample();d["observations"].pop()
