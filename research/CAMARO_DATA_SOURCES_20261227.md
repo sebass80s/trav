@@ -1,0 +1,19 @@
+# Camaro — data acquisition discovery (2026-12-27)
+
+Goal: independent historical per-runner data for winner ranking, not odds. No data downloaded, subscription or account created in this discovery step.
+
+## Harness Racing API — leading candidate
+- https://harnessracingapi.com/swedish-trotting-data — provider claims 134,545 Swedish races / 1,442,797 runners, near-full fields since 2011. Coverage not independently verified.
+- https://harnessracingapi.com/pricing — free key: yesterday’s results, 100 requests/day, no card; Archive: USD 79/month (renewing subscription). https://harnessracingapi.com/signup — user signs in with Google. No key in repo or chat/public code; use secret environment variable or approved credential mechanism.
+- https://harnessracingapi.com/documentation/results-yesterday — `GET /v1/results/yesterday?country=SE` (free); pagination, field-quality/every-runner checks. https://harnessracingapi.com/documentation/horse-starts — Archive: horse histories, race/horse/person IDs, distance, actual individual start distance, post, times, placing, disqualification, galloped (may be null), shoes/sulky. Swedish going not guaranteed; actual sectionals/position calls sparse or absent. Race purse total is not first prize. Check warmblood classification and temporal availability separately; do not infer missing flags.
+- https://harnessracingapi.com/terms — permits own analysis, storage after cancellation and model training on all plans. Prohibits redistributing data or bulk rebuilding provider database; plan limits and key security apply. Seek provider confirmation for intended historical sample size/retention if uncertain, not unrestricted replication. No automated scraping their site. No raw data in GitHub. No market fields retained in ranking schema.
+- Pilot: request free key, fetch limited Swedish yesterday data within documented rate limits, reconcile with official user-authorized results, record field coverage, duplicate/ID validity, race types, gallop flags, time, start slots/handicap and completeness. Do not equate paid subscription with data quality. If fit, ask provider about bounded multi-track historical sample for private model; paid plan only with user approval.
+
+## Alternatives
+- https://travmaskinen.se/developers — supplier advertises Nordic 204k races/2.06m starts since 2012, Database API SEK 2,499/month, 1,000 calls/mo. Separate Predictions product not relevant. Verify license and schema before use.
+- https://www.travsport.se/svensk-travsport/om-webbplatsen/aktuella-uppdateringar — official Excel export for start/result lists. https://www.travsport.se/sport/statistik/ovrig-sportstatistik — aggregate statistics (spår/statistics reports). Ask Svensk Travsport for research/private analysis data export or license. Example academic dataset from association: https://pub.epsilon.slu.se/38155/1/berglund-p-20250812.pdf — precise race information in academic work, not an open bulk dataset.
+- https://www.swedishhorseracing.com/for-partners/offer-and-solution/ — official ATG bulk historic data and API for certified partners, pricing/eligibility unknown.
+- https://github.com/kjkalliojarvi/sjoden — MIT code for ATG crawler, **not** license for underlying data. ATG published account terms prohibit automated scraping: https://assets.ctfassets.net/hkip2osr81id/6GsMZYuzJbfbnaTVuE1nXp/73a6be34bea0296e92e2b731eb575349/ATG_Allma%C3%8C_nna_Villkor_31_oktober_2025_version_22.pdf . Do not use this crawler absent explicit authorization. No verified freely licensed complete Swedish historical dataset found in this search.
+
+## Next gate
+Free schema/quality pilot with legitimate key; then obtain authorized bounded sample (e.g. mixed tracks across several months; no automatic purchase). Chronological training/holdout and stable IDs, actual track/class/method, timestamps and gallop. Keep existing experiments frozen and no wagering automation.
