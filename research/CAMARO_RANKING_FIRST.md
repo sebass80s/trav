@@ -47,3 +47,6 @@ Först när A och B har oberoende stöd: välj gardering och antal rader inom an
 
 ## Första benchmark klar
 [75-lopps jämförelse av sex rankningsvarianter](CAMARO_RANKING_BENCHMARK_20261227.md). Medianhastighet höjer top1 i hela urvalet, men inte utanför Solvalla. Ingen produktionsändring; nästa gate är ny oberoende data.
+
+## Galopprisk: första diagnostik klar
+[Antalsmedveten galopprisk, 515 historiska pseudo-mål och 75 lopps rankreplay](CAMARO_GAIT_RESEARCH_20261227.md). Utjämning förbättrade den råa galoppfrekvensens Brier, men slog inte populationsbaslinjen och förbättrade inte vinnarrankningen konsekvent. Ingen adoption. Djupare, oberoende data med verifierade galoppflaggor och ID:n är nästa gate.
