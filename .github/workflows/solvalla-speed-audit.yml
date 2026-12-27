@@ -1,0 +1,68 @@
+name: Solvalla pre-race speed data feasibility
+on:
+  push:
+    branches: [shearer/solvalla-2026-12-26]
+    paths: ['.github/workflows/solvalla-speed-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install -r engine/requirements-pdf.txt
+      - run: python -m unittest discover -s engine -p 'test_speed*.py' -v
+      - name: Compare available data and existing experimental speed methods
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import hashlib,json,tempfile,urllib.request
+          from pathlib import Path
+          from collections import Counter
+          from parse_program import parse
+          from program_adapter import export
+          from ingest import normalize
+          from engine import calculate
+          from speed_audit import audit
+          from speed_pool import audit as pool
+          from datetime import date
+          with tempfile.TemporaryDirectory() as tmp:
+              path=Path(tmp)/"616872.pdf"
+              with urllib.request.urlopen("https://cdn.travsport.se/startlists/trot/sport/616872.pdf",timeout=20) as res:
+                  raw=res.read(5_000_001)
+              assert len(raw)<=5_000_000 and hashlib.sha256(raw).hexdigest()=="7427b3e64a5bc70734a20b2326cfae647208221a1120b09d5779b706692c7730"
+              path.write_bytes(raw)
+              card=parse(path)
+              numbers=list(range(5,12))
+              cutoff="2026-12-25"
+              races=[r for r in card["races"] if r["number"] in numbers]
+              assert [r["number"] for r in races]==numbers
+              assert all((r["date"],r["track"],r["discipline"])==("2026-12-26","Solvalla","sulky") for r in races)
+              out=Path(tmp)/"normalized"
+              export(path,out,cutoff,numbers)
+              model=normalize(out/"manifest.json")
+              scored=calculate(model)
+              count=Counter()
+              per=[]
+              for r in model["races"]:
+                  c=Counter()
+                  for horse in r["entrants"]:
+                      c["printed"]+=1
+                      for h in horse["history"]:
+                          age=(date.fromisoformat(cutoff)-date.fromisoformat(h["date"])).days
+                          if not 0<age<=90:continue
+                          c["recent"]+=1
+                          if h.get("km_seconds") is None:continue
+                          c["numeric_times"]+=1
+                          if abs(h["distance"]-r["distance"])>100 or h["method"]!=r["method"]:continue
+                          c["matching_distance_method"]+=1
+                          if h.get("gallop") is not False or h["finish"]=="d":continue
+                          c["clean_matching_times"]+=1
+                          if h.get("comparable_track") is True:c["approved_comparable"]+=1
+                  per.append(dict(race=r["id"],**c))
+                  count.update(c)
+              a=audit(card,cutoff,numbers)
+              p=pool(card,cutoff,numbers)
+              # Do not publish the source history or any new betting selections.
+              print("SPEED_AUDIT",json.dumps(dict(data=count,per_race=per,engine_speed_scored=sum(s["features"]["speed"] is not None for s in scored["rows"]),pairwise={k:v for k,v in a.items() if k!="races"},pooled={k:v for k,v in p.items() if k!="entries"}),sort_keys=True),flush=True)
+          PY
