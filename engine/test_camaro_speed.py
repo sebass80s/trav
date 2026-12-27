@@ -55,7 +55,7 @@ class SpeedTests(unittest.TestCase):
         self.assertEqual(audit(d)["scored"],0)
     def test_own_race_and_horse_excluded(self):
         d=sample()
-        for r in d["observations"][:6]:r["race_id"]="fast0";r["date"]="2026-12-01";r["available_on"]="2026-12-01"
+        for r in d["observations"][:9]:r["race_id"]="fast0";r["date"]="2026-12-01";r["available_on"]="2026-12-01"
         v=audit(d)
         self.assertLess(entries(v)[0]["matched_times"],2)
     def test_equal_time_ties(self):
