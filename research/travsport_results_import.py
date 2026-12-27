@@ -28,11 +28,11 @@ def parse_time(value):
         # Without a numeric time, no missing g is assumed to denote clean running.
         return None,"auto" if code[1] else None,True if code[2] else None
     return None,None,None
-def parse_result(path):
+def parse_result(path, skip_races=()):
     day,track=date_track(path)
     sha=hashlib.sha256(path.read_bytes()).hexdigest()
     workbook=openpyxl.load_workbook(path,read_only=True,data_only=True)
-    records=[];seen=set();race=None;start=None;excluded=collections.Counter()
+    records=[];seen=set();race=None;start=None;excluded=collections.Counter();cancelled_markers=set()
     try:
         if len(workbook.worksheets)!=1:raise ValueError("Unexpected sheet count")
         it=iter(workbook.active.values)
@@ -52,6 +52,8 @@ def parse_result(path):
                 else:raise ValueError(f"Unknown section label: {label}")
                 continue
             if race is None:excluded["qualifier_rows"]+=1;continue
+            if race in skip_races:excluded["quarantined_rows"]+=1;continue
+            if "loppet inställt" in horse.lower():cancelled_markers.add(race)
             hm=re.fullmatch(r"(\d+)\s+(.+)",horse)
             if not hm:raise ValueError(f"Unexpected horse row: {horse}")
             number=int(hm[1]);name=hm[2]
@@ -77,13 +79,17 @@ def parse_result(path):
     # Race method inferred only if available row-level evidence agrees. No verified discipline or breed.
     grouped=collections.defaultdict(list)
     for r in records:grouped[r["race"]].append(r)
-    for rr in grouped.values():
+    cancelled=set()
+    for race_no,rr in grouped.items():
         starters=[r for r in rr if not r["scratched"]]
+        if not starters and race_no in cancelled_markers:
+            cancelled.add(race_no);excluded["cancelled_races"]+=1;excluded["cancelled_rows"]+=len(rr);continue
         methods={r["method_inferred"] for r in starters if r["method_inferred"] is not None}
         inferred=next(iter(methods)) if len(methods)==1 else None
         for r in rr:r["race_method_inferred"]=inferred
         if not any(r["place"]==1 for r in starters):raise ValueError("Race without winner; verify completeness")
-    return records,excluded
+    excluded["quarantined_races"]+=len(skip_races)
+    return [r for r in records if r["race"] not in cancelled],excluded
 def ingest(paths):
     data={};excluded=collections.Counter()
     for path in paths:
