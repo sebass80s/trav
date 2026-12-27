@@ -44,3 +44,6 @@ Ranka loppens topphästar som möjliga spikkandidater separat från hästranknin
 Först när A och B har oberoende stöd: välj gardering och antal rader inom användarens explicit angivna budget och radpris. Bevara frysta varianter och datum. Ingen automatisk insats eller höjning. Ingen produktionsändring genom denna arbetsplan.
 
 **Nästa arbetsuppgift:** samla och validera ett större historiskt underlag med tillräcklig galopp- och hastighetshistorik, bygg reproducerbar rankningsbenchmark och jämför oförändrade baslinjer. Avvakta ny kupongoptimering.
+
+## Första benchmark klar
+[75-lopps jämförelse av sex rankningsvarianter](CAMARO_RANKING_BENCHMARK_20261227.md). Medianhastighet höjer top1 i hela urvalet, men inte utanför Solvalla. Ingen produktionsändring; nästa gate är ny oberoende data.
