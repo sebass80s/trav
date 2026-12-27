@@ -21,7 +21,7 @@ jobs:
           from parse_program import parse
           from program_adapter import export
           from ingest import normalize
-          from engine import calculate
+          from engine import calculate, WEIGHTS
           from premiere import construct
           from collections import Counter
           now=datetime.fromisoformat("2026-12-26T09:40:47.147366+00:00")
@@ -61,6 +61,24 @@ jobs:
               explanation=[{k:s[k] for k in ("horse_number","features","partial_score","coverage_pct","evidence","missing_lower","missing_upper")} for s in score["rows"] if s["race_id"]=="Solvalla:2026-12-26:6" and s["horse_number"] in (1,7)]
               baseline=construct(doc)
               print("SPIKE_EXPLANATION",json.dumps(dict(rows=explanation,baseline=baseline["selection"],baseline_cost=baseline["cost_ore"]),sort_keys=True),flush=True)
+              # Outcome labels supplied after the race, only used for post-hoc diagnostics.
+              winners=[4,11,13,14,1,3,4]
+              for l, winner, sel in zip(legs,winners,result["selection"]):
+                  rs=sorted([s for s in score["rows"] if s["race_id"]==l["race_id"] and s["horse_number"] not in scratches.get(l["leg"],[])],key=lambda s:(-s["partial_score"],s["horse_number"]))
+                  assert winner in [s["horse_number"] for s in rs]
+                  def brief(s):
+                      f=s["features"]
+                      return dict(number=s["horse_number"],score=round(s["partial_score"],4),coverage=s["coverage_pct"],features={k:round(v,4) if v is not None else None for k,v in f.items()},starts=s["evidence"]["recent_starts"],known_gait=s["evidence"]["known_gait"],known_prizes=s["evidence"]["known_prizes"],median_prize=s["evidence"]["opposition_raw"],comparable_times=s["evidence"]["comparable_times"],distance_matches=s["evidence"]["distance_matches"],distance_other=s["evidence"]["distance_other"])
+                  wr=next(s for s in rs if s["horse_number"]==winner)
+                  threshold=rs[len(sel["numbers"])-1]
+                  diffs={k:round(WEIGHTS[k]*((wr["features"][k] if wr["features"][k] is not None else 50)-(threshold["features"][k] if threshold["features"][k] is not None else 50))/100,4) for k in WEIGHTS}
+                  def rank_neutral(k):
+                      def val(s):
+                          v=s["features"][k]
+                          return s["partial_score"]-WEIGHTS[k]*((v if v is not None else 50)-50)/100
+                      ordered=sorted(rs,key=lambda s:(-val(s),s["horse_number"]))
+                      return next(j for j,s in enumerate(ordered,1) if s["horse_number"]==winner)
+                  print("POSTHOC",json.dumps(dict(leg=l["leg"],winner=brief(wr),rank=rs.index(wr)+1,field=len(rs),selected=sel["numbers"],boundary=brief(threshold),leader=brief(rs[0]),miss=winner not in sel["numbers"],diffs=diffs,neutral_ranks={k:rank_neutral(k) for k in WEIGHTS},ordered=[dict(number=s["horse_number"],score=round(s["partial_score"],4)) for s in rs]),sort_keys=True),flush=True)
               diagnostics=[]
               for l in legs:
                   order=sorted(l["entries"],key=lambda e:(-e["score"],e["number"]))
