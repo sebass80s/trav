@@ -1,0 +1,186 @@
+[
+  {
+    "date": "2026-11-28",
+    "track": "SOLVALLA",
+    "races": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "winners": [
+      5,
+      3,
+      10,
+      14,
+      1,
+      7,
+      4
+    ],
+    "source": "https://xn--ntcasinot-v2a.net/resultat/v75/2026-11-28-solvalla/"
+  },
+  {
+    "date": "2026-12-05",
+    "track": "ÅBY",
+    "races": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "winners": [
+      2,
+      14,
+      10,
+      15,
+      9,
+      6,
+      15
+    ],
+    "source": "https://xn--ntcasinot-v2a.net/resultat/v75/2026-12-05-aby/"
+  },
+  {
+    "date": "2026-12-12",
+    "track": "ÖSTERSUND",
+    "races": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "winners": [
+      4,
+      8,
+      9,
+      4,
+      3,
+      10,
+      12
+    ],
+    "source": "https://xn--ntcasinot-v2a.net/resultat/v75/2026-12-12-ostersund/"
+  },
+  {
+    "date": "2026-12-19",
+    "track": "HALMSTAD",
+    "races": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "winners": [
+      2,
+      3,
+      10,
+      3,
+      6,
+      12,
+      1
+    ],
+    "source": "https://xn--ntcasinot-v2a.net/resultat/v75/2026-12-19-halmstad/"
+  },
+  {
+    "date": "2026-12-23",
+    "track": "BOLLNÄS",
+    "races": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "winners": [
+      7,
+      13,
+      13,
+      9,
+      8,
+      11,
+      1
+    ],
+    "source": "https://xn--ntcasinot-v2a.net/resultat/v75/2026-12-23-bollnas/"
+  },
+  {
+    "date": "2026-12-25",
+    "track": "UMÅKER",
+    "races": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "winners": [
+      11,
+      1,
+      6,
+      2,
+      6,
+      5,
+      3
+    ],
+    "source": "https://xn--ntcasinot-v2a.net/resultat/v75/2026-12-25-umaker/"
+  },
+  {
+    "date": "2026-12-26",
+    "track": "SOLVALLA",
+    "races": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "winners": [
+      4,
+      11,
+      13,
+      14,
+      1,
+      3,
+      4
+    ],
+    "source": "https://xn--ntcasinot-v2a.net/resultat/v75/2026-12-26-solvalla/"
+  },
+  {
+    "date": "2026-12-27",
+    "track": "ÖREBRO",
+    "races": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "winners": [
+      7,
+      5,
+      7,
+      9,
+      7,
+      5,
+      2
+    ],
+    "source": "https://xn--ntcasinot-v2a.net/resultat/v75/2026-12-27-orebro/"
+  }
+]
