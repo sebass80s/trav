@@ -1,0 +1,5 @@
+# V85 och motstånd | Försöksplan 29 december
+
+Utgångspunkt 7d777a2. Svenska V85 juli–november 2026 så att sex månaders tidigare träning finns för alla. Matcha offentliga vinnarrader och namn mot privat resultatarkiv, inklusive delade segrar. Standardpris 50 öre. Samma hypotetiska tvåspiksstruktur och budgettak 100, 200 och 400 kr som för V75, åtta avdelningar och sex garderade lopp. Rangordna alla först, ta två högsta unika rankettor, optimera sedan rankprefix efter summerade modellpoäng respektive ordinalpoäng. Vid dött lopp täcker endera vinnaren avdelningen. Ingen marknadsinformation eller insats.
+
+Jämför rullande all_extended, converted, 6p_soft och 6p_soft plus relativt motstånd. Arkivet saknar verifierad loppklass. Testa tidigare motståndares styrka i toppen av fältet före start och hur hästen klarade dessa jämfört med vad dess egen styrka antydde. Jämför med dagens motstånd, dämpa tunn historik. Mät topp 1 och 3, vinnare rankade 6 eller sämre, flyttar till topp 3 och omvänt, log loss och datumintervall. Primärt samtliga lopp juli–november, V85 särredovisas, december redan inspekterad diagnostik. Ingen modellpromotion eller ändring av frysta filer.
