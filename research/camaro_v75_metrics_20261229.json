@@ -1,0 +1,2455 @@
+{
+  "6p_soft": {
+    "summary": {
+      "rounds": 8,
+      "top1": 14,
+      "top3": 32,
+      "all_top3": 0,
+      "first": 3,
+      "second": 3,
+      "both": 2,
+      "mass": {
+        "100": {
+          "total_hits": 28,
+          "cost_ore": 76200,
+          "prize_rows": [
+            23,
+            3,
+            0
+          ],
+          "distribution": {
+            "4": 2,
+            "5": 1,
+            "3": 2,
+            "6": 1,
+            "1": 1,
+            "2": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "allocation": 1
+          }
+        },
+        "200": {
+          "total_hits": 28,
+          "cost_ore": 154800,
+          "prize_rows": [
+            33,
+            3,
+            0
+          ],
+          "distribution": {
+            "4": 2,
+            "5": 1,
+            "3": 3,
+            "6": 1,
+            "0": 1
+          },
+          "reasons": {
+            "rank_limit": 6,
+            "single": 1,
+            "allocation": 1
+          }
+        },
+        "400": {
+          "total_hits": 29,
+          "cost_ore": 308520,
+          "prize_rows": [
+            42,
+            3,
+            0
+          ],
+          "distribution": {
+            "4": 3,
+            "5": 1,
+            "3": 2,
+            "6": 1,
+            "0": 1
+          },
+          "reasons": {
+            "rank_limit": 6,
+            "single": 1,
+            "allocation": 1
+          }
+        }
+      },
+      "ordinal": {
+        "100": {
+          "total_hits": 28,
+          "cost_ore": 77760,
+          "prize_rows": [
+            24,
+            3,
+            0
+          ],
+          "distribution": {
+            "3": 3,
+            "4": 2,
+            "5": 1,
+            "6": 1,
+            "0": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "allocation": 1
+          }
+        },
+        "200": {
+          "total_hits": 29,
+          "cost_ore": 155520,
+          "prize_rows": [
+            35,
+            4,
+            0
+          ],
+          "distribution": {
+            "4": 3,
+            "5": 1,
+            "3": 2,
+            "6": 1,
+            "0": 1
+          },
+          "reasons": {
+            "rank_limit": 6,
+            "single": 1,
+            "allocation": 1
+          }
+        },
+        "400": {
+          "total_hits": 31,
+          "cost_ore": 311040,
+          "prize_rows": [
+            61,
+            6,
+            0
+          ],
+          "distribution": {
+            "5": 2,
+            "4": 2,
+            "3": 2,
+            "6": 1,
+            "1": 1
+          },
+          "reasons": {
+            "rank_limit": 6,
+            "single": 1,
+            "allocation": 1
+          }
+        }
+      }
+    },
+    "rounds": {
+      "2026-11-28 SOLVALLA": {
+        "top1": 2,
+        "top3": 4,
+        "first": true,
+        "second": false,
+        "min_prefix_rows": 1260,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 320,
+              "cost_ore": 19200,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 640,
+              "cost_ore": 38400,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                4,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-05 \u00c5BY": {
+        "top1": 2,
+        "top3": 4,
+        "first": true,
+        "second": true,
+        "min_prefix_rows": 4032,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 144,
+              "cost_ore": 8640,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-12 \u00d6STERSUND": {
+        "top1": 2,
+        "top3": 5,
+        "first": false,
+        "second": true,
+        "min_prefix_rows": 288,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                2,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                3,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            },
+            "400": {
+              "prize_rows": [
+                3,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                3,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                3,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            },
+            "400": {
+              "prize_rows": [
+                3,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            }
+          }
+        }
+      },
+      "2026-12-19 HALMSTAD": {
+        "top1": 1,
+        "top3": 3,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 19404,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 320,
+              "cost_ore": 19200,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 640,
+              "cost_ore": 38400,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-23 BOLLN\u00c4S": {
+        "top1": 5,
+        "top3": 6,
+        "first": true,
+        "second": true,
+        "min_prefix_rows": 18,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                21,
+                3,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            },
+            "200": {
+              "prize_rows": [
+                30,
+                3,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            },
+            "400": {
+              "prize_rows": [
+                39,
+                3,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                21,
+                3,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            },
+            "200": {
+              "prize_rows": [
+                32,
+                4,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            },
+            "400": {
+              "prize_rows": [
+                54,
+                6,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            }
+          }
+        }
+      },
+      "2026-12-25 UM\u00c5KER": {
+        "top1": 0,
+        "top3": 1,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 84480,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 1,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 0,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 0,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 0,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 0,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 1,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-26 SOLVALLA": {
+        "top1": 2,
+        "top3": 5,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 756,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 630,
+              "cost_ore": 37800,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 4,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-27 \u00d6REBRO": {
+        "top1": 0,
+        "top3": 4,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 3840,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 320,
+              "cost_ore": 19200,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 640,
+              "cost_ore": 38400,
+              "hits": 4,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      }
+    }
+  },
+  "converted": {
+    "summary": {
+      "rounds": 8,
+      "top1": 14,
+      "top3": 31,
+      "all_top3": 0,
+      "first": 3,
+      "second": 4,
+      "both": 3,
+      "mass": {
+        "100": {
+          "total_hits": 26,
+          "cost_ore": 76440,
+          "prize_rows": [
+            23,
+            3,
+            0
+          ],
+          "distribution": {
+            "4": 2,
+            "5": 1,
+            "2": 2,
+            "6": 1,
+            "0": 1,
+            "3": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "minimum_width": 1
+          }
+        },
+        "200": {
+          "total_hits": 26,
+          "cost_ore": 155280,
+          "prize_rows": [
+            32,
+            3,
+            0
+          ],
+          "distribution": {
+            "4": 2,
+            "5": 1,
+            "2": 2,
+            "6": 1,
+            "0": 1,
+            "3": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "allocation": 1
+          }
+        },
+        "400": {
+          "total_hits": 27,
+          "cost_ore": 311280,
+          "prize_rows": [
+            41,
+            3,
+            0
+          ],
+          "distribution": {
+            "4": 2,
+            "5": 1,
+            "2": 2,
+            "6": 1,
+            "1": 1,
+            "3": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "allocation": 1
+          }
+        }
+      },
+      "ordinal": {
+        "100": {
+          "total_hits": 26,
+          "cost_ore": 77760,
+          "prize_rows": [
+            27,
+            3,
+            0
+          ],
+          "distribution": {
+            "4": 2,
+            "5": 1,
+            "2": 2,
+            "6": 1,
+            "0": 1,
+            "3": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "minimum_width": 1
+          }
+        },
+        "200": {
+          "total_hits": 29,
+          "cost_ore": 155520,
+          "prize_rows": [
+            41,
+            4,
+            0
+          ],
+          "distribution": {
+            "4": 3,
+            "5": 1,
+            "2": 3,
+            "6": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "allocation": 1
+          }
+        },
+        "400": {
+          "total_hits": 29,
+          "cost_ore": 311040,
+          "prize_rows": [
+            66,
+            6,
+            0
+          ],
+          "distribution": {
+            "4": 3,
+            "5": 1,
+            "2": 3,
+            "6": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "allocation": 1
+          }
+        }
+      }
+    },
+    "rounds": {
+      "2026-11-28 SOLVALLA": {
+        "top1": 3,
+        "top3": 4,
+        "first": true,
+        "second": true,
+        "min_prefix_rows": 960,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-05 \u00c5BY": {
+        "top1": 2,
+        "top3": 5,
+        "first": true,
+        "second": true,
+        "min_prefix_rows": 1344,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 144,
+              "cost_ore": 8640,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 660,
+              "cost_ore": 39600,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                6,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 5,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                9,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 5,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                12,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 5,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-12 \u00d6STERSUND": {
+        "top1": 2,
+        "top3": 4,
+        "first": false,
+        "second": true,
+        "min_prefix_rows": 864,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                2,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                2,
+                0,
+                0
+              ],
+              "rows": 320,
+              "cost_ore": 19200,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                2,
+                0,
+                0
+              ],
+              "rows": 640,
+              "cost_ore": 38400,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-19 HALMSTAD": {
+        "top1": 1,
+        "top3": 3,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 32000,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-23 BOLLN\u00c4S": {
+        "top1": 4,
+        "top3": 6,
+        "first": true,
+        "second": true,
+        "min_prefix_rows": 42,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                21,
+                3,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "minimum_width"
+            },
+            "200": {
+              "prize_rows": [
+                30,
+                3,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            },
+            "400": {
+              "prize_rows": [
+                39,
+                3,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                21,
+                3,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "minimum_width"
+            },
+            "200": {
+              "prize_rows": [
+                32,
+                4,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            },
+            "400": {
+              "prize_rows": [
+                54,
+                6,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 6,
+              "missed_singles": 0,
+              "cause": "allocation"
+            }
+          }
+        }
+      },
+      "2026-12-25 UM\u00c5KER": {
+        "top1": 0,
+        "top3": 2,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 63360,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 0,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 0,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 1,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 0,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-26 SOLVALLA": {
+        "top1": 2,
+        "top3": 4,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 1536,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-27 \u00d6REBRO": {
+        "top1": 0,
+        "top3": 3,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 9600,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      }
+    }
+  },
+  "extended": {
+    "summary": {
+      "rounds": 8,
+      "top1": 13,
+      "top3": 30,
+      "all_top3": 0,
+      "first": 3,
+      "second": 2,
+      "both": 1,
+      "mass": {
+        "100": {
+          "total_hits": 24,
+          "cost_ore": 77280,
+          "prize_rows": [
+            2,
+            0,
+            0
+          ],
+          "distribution": {
+            "4": 2,
+            "3": 2,
+            "5": 1,
+            "1": 1,
+            "2": 2
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "single": 1
+          }
+        },
+        "200": {
+          "total_hits": 27,
+          "cost_ore": 154800,
+          "prize_rows": [
+            2,
+            0,
+            0
+          ],
+          "distribution": {
+            "4": 3,
+            "5": 1,
+            "3": 3,
+            "1": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "single": 1
+          }
+        },
+        "400": {
+          "total_hits": 28,
+          "cost_ore": 310320,
+          "prize_rows": [
+            2,
+            0,
+            0
+          ],
+          "distribution": {
+            "4": 3,
+            "5": 1,
+            "3": 3,
+            "2": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "single": 1
+          }
+        }
+      },
+      "ordinal": {
+        "100": {
+          "total_hits": 25,
+          "cost_ore": 77760,
+          "prize_rows": [
+            3,
+            0,
+            0
+          ],
+          "distribution": {
+            "4": 1,
+            "3": 4,
+            "5": 1,
+            "2": 2
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "single": 1
+          }
+        },
+        "200": {
+          "total_hits": 28,
+          "cost_ore": 155520,
+          "prize_rows": [
+            3,
+            0,
+            0
+          ],
+          "distribution": {
+            "4": 4,
+            "5": 1,
+            "3": 1,
+            "2": 2
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "single": 1
+          }
+        },
+        "400": {
+          "total_hits": 29,
+          "cost_ore": 310560,
+          "prize_rows": [
+            3,
+            0,
+            0
+          ],
+          "distribution": {
+            "4": 4,
+            "5": 1,
+            "3": 2,
+            "2": 1
+          },
+          "reasons": {
+            "rank_limit": 7,
+            "single": 1
+          }
+        }
+      }
+    },
+    "rounds": {
+      "2026-11-28 SOLVALLA": {
+        "top1": 1,
+        "top3": 4,
+        "first": true,
+        "second": false,
+        "min_prefix_rows": 3360,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-05 \u00c5BY": {
+        "top1": 2,
+        "top3": 3,
+        "first": true,
+        "second": true,
+        "min_prefix_rows": 6048,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 3,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 660,
+              "cost_ore": 39600,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 0,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-12 \u00d6STERSUND": {
+        "top1": 3,
+        "top3": 5,
+        "first": false,
+        "second": true,
+        "min_prefix_rows": 140,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                2,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            },
+            "200": {
+              "prize_rows": [
+                2,
+                0,
+                0
+              ],
+              "rows": 320,
+              "cost_ore": 19200,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            },
+            "400": {
+              "prize_rows": [
+                2,
+                0,
+                0
+              ],
+              "rows": 640,
+              "cost_ore": 38400,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                3,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            },
+            "200": {
+              "prize_rows": [
+                3,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            },
+            "400": {
+              "prize_rows": [
+                3,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 5,
+              "missed_singles": 1,
+              "cause": "single"
+            }
+          }
+        }
+      },
+      "2026-12-19 HALMSTAD": {
+        "top1": 2,
+        "top3": 3,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 24300,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 320,
+              "cost_ore": 19200,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-23 BOLLN\u00c4S": {
+        "top1": 2,
+        "top3": 5,
+        "first": true,
+        "second": false,
+        "min_prefix_rows": 864,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 1,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-25 UM\u00c5KER": {
+        "top1": 0,
+        "top3": 3,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 37800,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 160,
+              "cost_ore": 9600,
+              "hits": 1,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 320,
+              "cost_ore": 19200,
+              "hits": 1,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 640,
+              "cost_ore": 38400,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 640,
+              "cost_ore": 38400,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-26 SOLVALLA": {
+        "top1": 2,
+        "top3": 4,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 1152,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 640,
+              "cost_ore": 38400,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 4,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 4,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      },
+      "2026-12-27 \u00d6REBRO": {
+        "top1": 1,
+        "top3": 3,
+        "first": false,
+        "second": false,
+        "min_prefix_rows": 4320,
+        "systems": {
+          "mass": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          },
+          "ordinal": {
+            "100": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 162,
+              "cost_ore": 9720,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "200": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 324,
+              "cost_ore": 19440,
+              "hits": 2,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            },
+            "400": {
+              "prize_rows": [
+                0,
+                0,
+                0
+              ],
+              "rows": 648,
+              "cost_ore": 38880,
+              "hits": 3,
+              "missed_singles": 2,
+              "cause": "rank_limit"
+            }
+          }
+        }
+      }
+    }
+  }
+}
