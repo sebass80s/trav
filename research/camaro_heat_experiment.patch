@@ -1,0 +1,80 @@
+--- a/iris_rank_replay.py
++++ b/iris_rank_replay.py
+@@ -31,7 +31,7 @@
+     ambiguous=set()
+     for date,rr in sorted(bydate.items()):
+         counts=collections.Counter(r['horse_name_raw'] for r in rr)
+-        ambiguous.update(k for k,n in counts.items() if n>1)
++        ambiguous.update(k for k,n in counts.items() if n>1 and not heat(rr,k))
+         past_updates=[]
+         for key, iterator in groupby(sorted(rr,key=racekey),racekey):
+             race=list(iterator); n=len(race)
+@@ -148,3 +148,8 @@
+     p=argparse.ArgumentParser(description=__doc__);p.add_argument('jsonl');a=p.parse_args()
+     with open(a.jsonl) as f: rows=[json.loads(line) for line in f]
+     print(json.dumps(run(rows),indent=2))
++
++
++def heat(rr,name):
++    x=[r for r in rr if r['horse_name_raw']==name]
++    return len(x)==2 and len({r['track'] for r in x})==1 and len({r['race'] for r in x})==2 and len({r['trainer'] for r in x})==1 and all(r['trainer'] for r in x)
+--- a/camaro_longitudinal_research.py
++++ b/camaro_longitudinal_research.py
+@@ -46,7 +46,7 @@
+  for date,rr in sorted((d,rs) for d,rs in _group_dates(rows).items()):
+   day=dt.date.fromisoformat(date).toordinal()
+   counts=collections.Counter(r['horse_name_raw'] for r in rr)
+-  ambiguous.update(k for k,n in counts.items() if n>1)
++  ambiguous.update(k for k,n in counts.items() if n>1 and not heat(rr,k))
+   updates=[]; rating_updates=[]; human_updates=[]
+   for key,iterator in groupby(sorted(rr,key=racekey),racekey):
+    race=list(iterator); n=len(race)
+@@ -158,3 +158,8 @@
+  p=argparse.ArgumentParser(description=__doc__);p.add_argument('jsonl');a=p.parse_args()
+  with open(a.jsonl) as f:rows=list(map(json.loads,f))
+  print(json.dumps(run(rows),indent=2))
++
++
++def heat(rr,name):
++    x=[r for r in rr if r['horse_name_raw']==name]
++    return len(x)==2 and len({r['track'] for r in x})==1 and len({r['race'] for r in x})==2 and len({r['trainer'] for r in x})==1 and all(r['trainer'] for r in x)
+--- a/camaro_capacity.py
++++ b/camaro_capacity.py
+@@ -122,7 +122,7 @@
+     for stamp, starters in sorted(_group_dates(rows).items()):
+         day = date.fromisoformat(stamp).toordinal()
+         for name, count in Counter(r["horse_name_raw"] for r in starters).items():
+-            if count > 1 and name not in ambiguous:
++            if count > 1 and name not in ambiguous and not heat(starters,name):
+                 ambiguous.add(name)
+                 bridges.remove(name)
+                 history.pop(name, None)
+@@ -166,3 +166,8 @@
+     if pos != len(games) or len(ambiguous) != ambiguous_count:
+         raise ValueError("Incomplete alignment")
+     return games, ambiguous_count
++
++
++def heat(rr,name):
++    x=[r for r in rr if r['horse_name_raw']==name]
++    return len(x)==2 and len({r['track'] for r in x})==1 and len({r['race'] for r in x})==2 and len({r['trainer'] for r in x})==1 and all(r['trainer'] for r in x)
+--- a/camaro_individual.py
++++ b/camaro_individual.py
+@@ -70,7 +70,7 @@
+     for stamp, starters in sorted(_group_dates(rows).items()):
+         day = date.fromisoformat(stamp).toordinal()
+         for name, count in Counter(r['horse_name_raw'] for r in starters).items():
+-            if count > 1 and name not in ambiguous:
++            if count > 1 and name not in ambiguous and not heat(starters,name):
+                 ambiguous.add(name)
+                 history.pop(name, None)
+                 bridges.remove(name)
+@@ -202,3 +202,8 @@
+         rows = [r for r in map(json.loads, stream) if '2026-01-01' <= r['date'] < end]
+     with threadpool_limits(limits=1):
+         print(json.dumps(run(features(rows), 12 if args.december else 11), allow_nan=False, indent=2))
++
++
++def heat(rr,name):
++    x=[r for r in rr if r['horse_name_raw']==name]
++    return len(x)==2 and len({r['track'] for r in x})==1 and len({r['race'] for r in x})==2 and len({r['trainer'] for r in x})==1 and all(r['trainer'] for r in x)
