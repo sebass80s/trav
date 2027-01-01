@@ -1,0 +1,148 @@
+[
+  {
+    "date": "2025-05-24",
+    "track": "SOLVALLA",
+    "heats": [
+      1,
+      2,
+      3
+    ],
+    "final": 7,
+    "source": "https://kanal75.se/artikel/sweden-cup-double-deceiver-maktig-i-lilla-elitloppet/"
+  },
+  {
+    "date": "2025-05-25",
+    "track": "SOLVALLA",
+    "heats": [
+      6,
+      7
+    ],
+    "final": 11,
+    "source": "https://www.svt.se/sport/trav/favoriten-go-on-boy-vinner-elitloppet"
+  },
+  {
+    "date": "2025-06-13",
+    "track": "BOLLNÄS",
+    "heats": [
+      4,
+      5
+    ],
+    "final": 11,
+    "source": "https://www.sverigetravet.se/travspel/summering-av-v64-fredag-13-juni-2025"
+  },
+  {
+    "date": "2025-06-19",
+    "track": "RÄTTVIK",
+    "heats": [
+      3,
+      4
+    ],
+    "final": 9,
+    "source": "https://nastagangare.se/resultat/2025-06-19/VP/rattvik/lopp-9/"
+  },
+  {
+    "date": "2025-06-20",
+    "track": "HAGMYREN",
+    "heats": [
+      4,
+      5
+    ],
+    "final": 10,
+    "source": "https://www.zeturf.nl/en/course-du-jour/2025-06-20/R12C10-hagmyren-prix-edel-foder-hallsta-lotus-lopp-final"
+  },
+  {
+    "date": "2025-06-21",
+    "track": "LINDESBERG",
+    "heats": [
+      3,
+      4
+    ],
+    "final": 9,
+    "source": "https://nastagangare.se/resultat/2025-06-21/VP/lindesberg/lopp-9/"
+  },
+  {
+    "date": "2025-06-28",
+    "track": "OVIKEN",
+    "heats": [
+      2,
+      3,
+      4
+    ],
+    "final": 9,
+    "source": "https://skoinfo.se/resultat/2025-06-28/oviken/"
+  },
+  {
+    "date": "2025-07-01",
+    "track": "LYCKSELE",
+    "heats": [
+      2,
+      3
+    ],
+    "final": 9,
+    "source": "https://www.turfoo.fr/fiches/chevaux/guvenor-godiva/"
+  },
+  {
+    "date": "2025-07-03",
+    "track": "HALMSTAD",
+    "heats": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "final": 10,
+    "source": "https://www.trav24.dk/nyheder/sport/halmstad-jepson-vandt-foran-jepson-i-sprintermaesteren.htm"
+  },
+  {
+    "date": "2025-07-19",
+    "track": "SOLÄNGET",
+    "heats": [
+      2,
+      3,
+      4
+    ],
+    "final": 9,
+    "source": "https://www.turf-fr.com/fiche-cheval/turlupin-486792"
+  },
+  {
+    "date": "2025-07-26",
+    "track": "KALMAR",
+    "heats": [
+      3,
+      4
+    ],
+    "final": 9,
+    "source": "https://nastagangare.se/resultat/2025-07-26/VP/kalmar/lopp-9/"
+  },
+  {
+    "date": "2025-08-01",
+    "track": "GÄVLE",
+    "heats": [
+      4,
+      5
+    ],
+    "final": 10,
+    "source": "https://nastagangare.se/resultat/2025-08-01/VP/gavle/lopp-10/"
+  },
+  {
+    "date": "2025-09-19",
+    "track": "BODEN",
+    "heats": [
+      3,
+      4
+    ],
+    "final": 10,
+    "source": "https://nastagangare.se/resultat/2025-09-19/VP/boden/lopp-10/"
+  },
+  {
+    "date": "2025-09-21",
+    "track": "VAGGERYD",
+    "heats": [
+      3,
+      4,
+      5
+    ],
+    "final": 9,
+    "source": "https://nastagangare.se/resultat/2025-09-21/VP/vaggeryd/lopp-9/"
+  }
+]
