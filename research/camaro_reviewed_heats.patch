@@ -1,0 +1,74 @@
+--- a/iris_rank_replay.py
++++ b/iris_rank_replay.py
+@@ -4,6 +4,7 @@
+ are retrospective proxies. Exact name strings are provisional identifiers.
+ Requires numpy/scipy. Fixed feature definitions, dates and regularization.
+ """
++from camaro_heat_days import reviewed_heat
+ import argparse, collections, json, statistics
+ from itertools import groupby
+ import numpy as np
+@@ -31,7 +32,7 @@
+     ambiguous=set()
+     for date,rr in sorted(bydate.items()):
+         counts=collections.Counter(r['horse_name_raw'] for r in rr)
+-        ambiguous.update(k for k,n in counts.items() if n>1)
++        ambiguous.update(k for k,n in counts.items() if n>1 and not reviewed_heat(rr,k))
+         past_updates=[]
+         for key, iterator in groupby(sorted(rr,key=racekey),racekey):
+             race=list(iterator); n=len(race)
+--- a/camaro_longitudinal_research.py
++++ b/camaro_longitudinal_research.py
+@@ -3,6 +3,7 @@
+ Model selection uses Sep–Nov walk-forward only. December is a previously
+ inspected diagnostic, not a new independent holdout. No betting data.
+ """
++from camaro_heat_days import reviewed_heat
+ import argparse, collections, json, math, statistics
+ from itertools import groupby
+ import datetime as dt
+@@ -46,7 +47,7 @@
+  for date,rr in sorted((d,rs) for d,rs in _group_dates(rows).items()):
+   day=dt.date.fromisoformat(date).toordinal()
+   counts=collections.Counter(r['horse_name_raw'] for r in rr)
+-  ambiguous.update(k for k,n in counts.items() if n>1)
++  ambiguous.update(k for k,n in counts.items() if n>1 and not reviewed_heat(rr,k))
+   updates=[]; rating_updates=[]; human_updates=[]
+   for key,iterator in groupby(sorted(rr,key=racekey),racekey):
+    race=list(iterator); n=len(race)
+--- a/camaro_capacity.py
++++ b/camaro_capacity.py
+@@ -1,5 +1,6 @@
+ """Research-only capacity features on top of the unchanged all_extended matrix."""
+-from collections import Counter, defaultdict
++from camaro_heat_days import reviewed_heat
++from collections import Counter, defaultdict
+ from datetime import date
+ from itertools import groupby
+ from statistics import median
+@@ -122,7 +123,7 @@
+     for stamp, starters in sorted(_group_dates(rows).items()):
+         day = date.fromisoformat(stamp).toordinal()
+         for name, count in Counter(r["horse_name_raw"] for r in starters).items():
+-            if count > 1 and name not in ambiguous:
++            if count > 1 and name not in ambiguous and not reviewed_heat(starters,name):
+                 ambiguous.add(name)
+                 bridges.remove(name)
+                 history.pop(name, None)
+--- a/camaro_individual.py
++++ b/camaro_individual.py
+@@ -1,4 +1,5 @@
+ """Private 2026 replay. No fitting on the scored month or same-day histories."""
++from camaro_heat_days import reviewed_heat
+ import argparse
+ import json
+ from collections import Counter, defaultdict
+@@ -70,7 +71,7 @@
+     for stamp, starters in sorted(_group_dates(rows).items()):
+         day = date.fromisoformat(stamp).toordinal()
+         for name, count in Counter(r['horse_name_raw'] for r in starters).items():
+-            if count > 1 and name not in ambiguous:
++            if count > 1 and name not in ambiguous and not reviewed_heat(starters,name):
+                 ambiguous.add(name)
+                 history.pop(name, None)
+                 bridges.remove(name)
