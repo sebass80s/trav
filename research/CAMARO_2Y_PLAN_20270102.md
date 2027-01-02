@@ -1,0 +1,5 @@
+# Camaro 2Y • försöksplan 2 januari 2027
+
+Primär jämförelse är 2Y med hästens tidigare resultat på aktuell bana mot 2Y utan banvariabler. Använd samma historik från 2025, granskade dubbelstarter, softmax, sex hela föregående träningsmånader och samma lopp. Huvudmått topp 1 och säkerhetsmått log loss, komplettera med topp 3 och Brier. Datumparad bootstrap, 3 000 drag. Rapportera juli–november 2026 och redan inspekterad december separat. Inga nya blinddata.
+
+Jämför hästens placering, seger och felfria fart relativt loppet med dess egen historiska nivå. Dämpa små urval. Sekundärt testas samma startmetod och distansgrupp, samma kombination på banan, vinter kontra övriga månader, återkomst efter minst 60 dagar, utveckling mellan år samt direkt kontra omräknad fart. Testa också alla tillägg tillsammans. All historik uppdateras efter hela datum. Följ täckning och månadsstabilitet. Inga marknadsdata, inga spik- eller systemändringar. Inga ändringar av frysta modeller. Sekundära analyser är hypotesgenererande.
