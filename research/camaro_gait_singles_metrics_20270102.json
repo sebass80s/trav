@@ -1,0 +1,362 @@
+{
+  "v75": {
+    "n": 8,
+    "rules": {
+      "base": {
+        "second": 4,
+        "both": 2,
+        "changed": 0,
+        "gain": 0,
+        "loss": 0,
+        "known": 8,
+        "gallop": 1,
+        "delta": 0,
+        "delta_both": 0,
+        "first": 3
+      },
+      "risk1": {
+        "second": 3,
+        "both": 2,
+        "changed": 1,
+        "gain": 0,
+        "loss": 1,
+        "known": 8,
+        "gallop": 1,
+        "delta": -1,
+        "delta_both": 0,
+        "first": 3
+      },
+      "risk3": {
+        "second": 3,
+        "both": 2,
+        "changed": 2,
+        "gain": 0,
+        "loss": 1,
+        "known": 8,
+        "gallop": 1,
+        "delta": -1,
+        "delta_both": 0,
+        "first": 3
+      },
+      "risk5": {
+        "second": 3,
+        "both": 2,
+        "changed": 2,
+        "gain": 0,
+        "loss": 1,
+        "known": 8,
+        "gallop": 1,
+        "delta": -1,
+        "delta_both": 0,
+        "first": 3
+      },
+      "margin3": {
+        "second": 4,
+        "both": 2,
+        "changed": 0,
+        "gain": 0,
+        "loss": 0,
+        "known": 8,
+        "gallop": 1,
+        "delta": 0,
+        "delta_both": 0,
+        "first": 3
+      }
+    }
+  },
+  "v85": {
+    "n": 29,
+    "rules": {
+      "base": {
+        "second": 9,
+        "both": 6,
+        "changed": 0,
+        "gain": 0,
+        "loss": 0,
+        "known": 28,
+        "gallop": 3,
+        "delta": 0,
+        "delta_both": 0,
+        "first": 15
+      },
+      "risk1": {
+        "second": 9,
+        "both": 6,
+        "changed": 0,
+        "gain": 0,
+        "loss": 0,
+        "known": 28,
+        "gallop": 3,
+        "delta": 0,
+        "delta_both": 0,
+        "first": 15
+      },
+      "risk3": {
+        "second": 9,
+        "both": 6,
+        "changed": 4,
+        "gain": 1,
+        "loss": 1,
+        "known": 29,
+        "gallop": 4,
+        "delta": 0,
+        "delta_both": 0,
+        "first": 15
+      },
+      "risk5": {
+        "second": 10,
+        "both": 5,
+        "changed": 10,
+        "gain": 4,
+        "loss": 3,
+        "known": 29,
+        "gallop": 5,
+        "delta": 1,
+        "delta_both": -1,
+        "first": 15
+      },
+      "margin3": {
+        "second": 8,
+        "both": 6,
+        "changed": 6,
+        "gain": 0,
+        "loss": 1,
+        "known": 29,
+        "gallop": 5,
+        "delta": -1,
+        "delta_both": 0,
+        "first": 15
+      }
+    }
+  },
+  "dev": {
+    "n": 344,
+    "rules": {
+      "base": {
+        "second": 149,
+        "both": 67,
+        "changed": 0,
+        "gain": 0,
+        "loss": 0,
+        "known": 340,
+        "gallop": 65,
+        "delta": 0,
+        "delta_both": 0,
+        "first": 163,
+        "ci": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "risk1": {
+        "second": 156,
+        "both": 73,
+        "changed": 31,
+        "gain": 9,
+        "loss": 2,
+        "known": 340,
+        "gallop": 59,
+        "delta": 7,
+        "delta_both": 6,
+        "first": 163,
+        "ci": [
+          [
+            0.005601849678418854,
+            0.03823811382960265
+          ],
+          [
+            0.002898550724637681,
+            0.034593467117461016
+          ]
+        ]
+      },
+      "risk3": {
+        "second": 157,
+        "both": 74,
+        "changed": 59,
+        "gain": 16,
+        "loss": 8,
+        "known": 341,
+        "gallop": 57,
+        "delta": 8,
+        "delta_both": 7,
+        "first": 163,
+        "ci": [
+          [
+            -0.002958799360876512,
+            0.05
+          ],
+          [
+            0.0,
+            0.04130098968424361
+          ]
+        ]
+      },
+      "risk5": {
+        "second": 151,
+        "both": 71,
+        "changed": 91,
+        "gain": 21,
+        "loss": 19,
+        "known": 339,
+        "gallop": 59,
+        "delta": 2,
+        "delta_both": 4,
+        "first": 163,
+        "ci": [
+          [
+            -0.03055982309124767,
+            0.04249593580994078
+          ],
+          [
+            -0.015060240963855422,
+            0.03878178360276181
+          ]
+        ]
+      },
+      "margin3": {
+        "second": 156,
+        "both": 73,
+        "changed": 55,
+        "gain": 15,
+        "loss": 8,
+        "known": 341,
+        "gallop": 65,
+        "delta": 7,
+        "delta_both": 6,
+        "first": 163,
+        "ci": [
+          [
+            -0.006024096385542169,
+            0.045200941086090185
+          ],
+          [
+            -0.002793296089385475,
+            0.03636363636363636
+          ]
+        ]
+      }
+    }
+  },
+  "dec": {
+    "n": 41,
+    "rules": {
+      "base": {
+        "second": 11,
+        "both": 8,
+        "changed": 0,
+        "gain": 0,
+        "loss": 0,
+        "known": 41,
+        "gallop": 8,
+        "delta": 0,
+        "delta_both": 0,
+        "first": 20,
+        "ci": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "risk1": {
+        "second": 10,
+        "both": 8,
+        "changed": 3,
+        "gain": 0,
+        "loss": 1,
+        "known": 41,
+        "gallop": 8,
+        "delta": -1,
+        "delta_both": 0,
+        "first": 20,
+        "ci": [
+          [
+            -0.08108108108108109,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "risk3": {
+        "second": 11,
+        "both": 9,
+        "changed": 5,
+        "gain": 1,
+        "loss": 1,
+        "known": 41,
+        "gallop": 7,
+        "delta": 0,
+        "delta_both": 1,
+        "first": 20,
+        "ci": [
+          [
+            -0.07321646341463413,
+            0.06521739130434782
+          ],
+          [
+            0.0,
+            0.07317073170731707
+          ]
+        ]
+      },
+      "risk5": {
+        "second": 14,
+        "both": 10,
+        "changed": 11,
+        "gain": 5,
+        "loss": 2,
+        "known": 41,
+        "gallop": 7,
+        "delta": 3,
+        "delta_both": 2,
+        "first": 20,
+        "ci": [
+          [
+            -0.06060606060606061,
+            0.2001020408163269
+          ],
+          [
+            -0.05263157894736842,
+            0.13336538461538472
+          ]
+        ]
+      },
+      "margin3": {
+        "second": 12,
+        "both": 9,
+        "changed": 2,
+        "gain": 1,
+        "loss": 0,
+        "known": 41,
+        "gallop": 8,
+        "delta": 1,
+        "delta_both": 1,
+        "first": 20,
+        "ci": [
+          [
+            0.0,
+            0.07317073170731707
+          ],
+          [
+            0.0,
+            0.07317073170731707
+          ]
+        ]
+      }
+    }
+  }
+}
