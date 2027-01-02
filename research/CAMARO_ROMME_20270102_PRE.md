@@ -1,0 +1,5 @@
+# Romme 2 januari 2027 – före start
+
+Experiment enligt [startmetodstestet](CAMARO_METHOD_20270102.md). 2Y Bas i auto, CatBoost i volt. Båda tränade på samtliga startmetoder juni–november 2026, 4 243 lopp. Historik januari 2025 till 27 december 2026. SHA-256 för den privata prognosfilen romlock.json är 77ea5a2aaa8c5448bdd990c4d80e5a11df17ba3aed8864a6b046f247fc096899. Tidsstämpel 12.42 svensk tid. Separat fryst Bas-referens i samma fil. Inga ändrade vikter i Bas.
+
+Sju avdelningar, 84 aktiva. Startfält från SverigeTravet och Travet samt Svensk Travsports program 622075. Dagens kuskar, senaste aktiva tränaruppgift i arkivet. Saknade mellandagar kan påverka form och utrustningshistorik. Inga marknadsvariabler. Identiska förstaval i alla lopp för experiment och Bas. Samma två spikar. System enligt camaro_v75.construct med budget 100 kr, 160 rader i båda fallen. Utvärdera ändringar i garderingar separat från vinnarrankningen. Vid senare strykningar markeras avvikande fält. Ingen bekräftad inlämning.
